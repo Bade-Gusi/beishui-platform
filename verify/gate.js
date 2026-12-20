@@ -20,6 +20,7 @@
   var finished = false;
   var fallbackShown = false;
   var widgetId = null;
+  var turnstileRetries = 0;
 
   // ---------- 令牌 ----------
   function readToken() {
@@ -134,8 +135,26 @@
     fallbackShown = true;
     if (tsEl) tsEl.style.display = 'none';
     if (fallbackEl) fallbackEl.hidden = false;
-    if (descEl) descEl.textContent = '人机校验组件暂不可用，已切换为本地校验，完成后即可全站通行。';
+    if (descEl) descEl.textContent = '按住下方按钮 2 秒即可完成人机校验，通过后全站通行。';
     setStatus(reason || '请按住下方按钮 2 秒完成校验', '');
+  }
+
+  // Turnstile 偶发错误/超时时自动重置重试，最多重试 2 次，仍失败才切换本地校验
+  function retryTurnstile(widget) {
+    if (finished || fallbackShown) return;
+    if (turnstileRetries >= 2) {
+      showFallback('请按住下方按钮 2 秒完成校验');
+      return;
+    }
+    turnstileRetries++;
+    setStatus('正在重新加载人机验证…', '');
+    setTimeout(function () {
+      if (finished || fallbackShown) return;
+      try {
+        if (window.turnstile && widget !== null && widget !== undefined) window.turnstile.reset(widget);
+        else initTurnstile();
+      } catch (e) { showFallback('请按住下方按钮 2 秒完成校验'); }
+    }, 1200);
   }
 
   function verifyToken(turnstileToken) {
@@ -161,7 +180,7 @@
         }
       })
       .catch(function () {
-        showFallback('校验服务暂不可达，请按住下方按钮完成本地校验');
+        showFallback('请按住下方按钮 2 秒完成校验');
       });
   }
 
@@ -174,8 +193,14 @@
         language: 'zh-cn',
         callback: function (token) { verifyToken(token); },
         'expired-callback': function () { setStatus('验证已过期，请重新完成验证', ''); },
-        'error-callback': function () { showFallback('验证组件出错，请按住下方按钮完成本地校验'); },
-        'timeout-callback': function () { showFallback('验证超时，请按住下方按钮完成本地校验'); }
+        'error-callback': function (code) {
+          try { console.warn('[背水人机校验] Turnstile error', code); } catch (e) { /* ignore */ }
+          retryTurnstile(widgetId);
+        },
+        'timeout-callback': function () {
+          try { console.warn('[背水人机校验] Turnstile timeout'); } catch (e) { /* ignore */ }
+          retryTurnstile(widgetId);
+        }
       });
       setStatus('请完成上方人机验证（一次通过，全站免再验）', '');
     } catch (e) {
@@ -196,9 +221,9 @@
     s.async = true;
     s.defer = true;
     s.onload = function () { waitTurnstile(0); };
-    s.onerror = function () { showFallback('人机校验组件加载失败，请按住下方按钮完成本地校验'); };
+    s.onerror = function () { showFallback('请按住下方按钮 2 秒完成校验'); };
     document.head.appendChild(s);
-    setTimeout(function () { if (!finished && !fallbackShown && !window.turnstile) showFallback('人机校验组件加载超时，请按住下方按钮完成本地校验'); }, 8000);
+    setTimeout(function () { if (!finished && !fallbackShown && !window.turnstile) showFallback('请按住下方按钮 2 秒完成校验'); }, 8000);
   }
 
   // 本地降级校验：按住 2 秒，发放 12 小时本地通行令牌
