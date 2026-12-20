@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var GATE_KEY = 'bsp-site-gate.v1';         // 全站共享（bade-gusi.github.io 同源，首页 / 经典版 / 政务版 / 大厅通用）
+  var GATE_KEY = 'bsp-site-gate.v2';         // 全站共享（bade-gusi.github.io 同源，首页 / 经典版 / 政务版 / 大厅通用）
   var SITEKEY = '0x4AAAAAAG40ua0zYF2klqvl';
   var VERIFY_URL = 'https://bsp-ac.pages.dev/ac/verify';
   var FONTS_URL = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap';
