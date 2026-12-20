@@ -517,8 +517,8 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
       <div class="slides" id="slides">
         <div class="slide s1 on">
           <span class="tagline">正 式 发 布</span>
-          <h2>背水对战平台 V2.12.0<br>背水投票系统上线与投票流程简化</h2>
-          <p>全新「背水投票系统」上线：!tp 一键发起换图，1 个人也能投票；换图与背水模式统一“弃权视为同意”，暂停稳定性全面修复。官方图与工坊图都能进地图池，自动避开刚玩过的图。</p>
+          <h2>背水对战平台 V2.13.0<br>背水反作弊服务端版上线 · 只踢不封更轻量</h2>
+          <p>「背水反作弊 · 服务端版 V1.1.1」上线：弹道偏移、射速异常、移动超速等十项检测全部开启，命中即记录日志、全服红字提示并延迟 3 秒踢出；只踢不封，轻量低占用，正常对局几乎无感。</p>
           <span class="wm">背水</span>
         </div>
         <div class="slide s2">
@@ -554,15 +554,16 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
       <div class="sec-hd rv"><h2>头条新闻</h2><a class="more" onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">更多更新日志 ›</a></div>
       <div class="focus">
         <div class="focus-main rv">
-          <div class="focus-img"><span class="badge">平台要闻</span><span class="glyph">BSP V2.12</span></div>
+          <div class="focus-img"><span class="badge">平台要闻</span><span class="glyph">BSP V2.13</span></div>
           <div class="focus-body">
-            <h3><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.12.0 发布：背水投票系统上线，换图与背水投票全面简化</a></h3>
-            <p>打 !tp 直接发起换图投票，不用凑人、不用等冷却，1 个人也能换图；选图=同意、不换图=反对、弃权=同意。背水模式每图首回合自动开票，暂停/恢复稳定性全面修复。</p>
-            <div class="focus-meta"><span>2026.12.11</span><span>版本 V2.12.0</span><span>来源：背水工作室</span></div>
+            <h3><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.13.0 发布：背水反作弊服务端版上线，检测到异常即踢出不封禁</a></h3>
+            <p>十项检测模块全部开启，命中后记录日志、全服红字提示（玩家名绿色）、延迟 3 秒踢出，被踢玩家屏幕中央同步提示；事件驱动加 10Hz 轻量采样，只踢不封更省心。</p>
+            <div class="focus-meta"><span>2026.12.20</span><span>版本 V2.13.0</span><span>来源：背水工作室</span></div>
           </div>
         </div>
         <ul class="newslist rv rv-d2 m-stagger">
-          <li class="hot"><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.12.0 发布：背水投票系统上线与投票流程简化</a><time>2026.12.11</time></li>
+          <li class="hot"><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.13.0 发布：背水反作弊服务端版上线与只踢不封</a><time>2026.12.20</time></li>
+          <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.12.0 发布：背水投票系统上线与投票流程简化</a><time>2026.12.11</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.11.0 发布：进服大厅改版与桌面快捷方式上线</a><time>2026.11.21</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.10.0 发布：用户专用进服大厅上线与双服节点更新</a><time>2026.10.24</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.9.0 发布：进服被踢（溢出）问题根因修复</a><time>2026.10.08</time></li>
@@ -828,8 +829,21 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
 <div class="page" id="p-cl">
   <section class="sec">
     <div class="wrap">
-      <div class="sec-hd rv"><h2>更新日志</h2><span class="more">总版本号 V2.12.0 · 背水投票系统上线与投票流程简化</span></div>
+      <div class="sec-hd rv"><h2>更新日志</h2><span class="more">总版本号 V2.13.0 · 背水反作弊服务端版上线与只踢不封</span></div>
       <div class="cl">
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.20</span><span class="cl-v">V2.13.0</span><span class="cl-t">反作弊</span><span class="cl-tt">背水反作弊服务端版上线 + 只踢不封更轻量</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年12月20日更新内容】背水对战平台 &amp; CS2[总版本号 V2.13.0]</b><br><br>
+1.【新增】「背水反作弊 · 服务端版 V1.1.1」正式上线：纯服务端部署，全部中文提示，聊天前缀统一「背水反作弊」，不接任何外部系统，独立文件、独立命令，不和现有插件抢道！<br>
+2.【新增】「十项检测模块」默认全部开启：弹道偏移、射速异常、移动超速三项行为检测，加上视角突变、连跳节奏、空中匀速、爆头率异常、空中命中、频繁改名、异常视角七项观察，暴力挂很难蒙混过关！<br>
+3.【反作弊】「命中即处理」记录日志 → 全服红字提示（玩家名绿色高亮）→ 延迟 3 秒踢出，被踢玩家屏幕中央还会再弹一次提示，让他亲眼看见自己被请出服务器！<br>
+4.【反作弊】「只踢不封」不记分、不封禁、不处死，玩家重进零门槛，再犯照样再踢；想先观察还能一键切回干跑模式，怎么稳妥怎么来！<br>
+5.【优化】「服务器性能」事件驱动加 10Hz 轻量采样，不挂钩子、不轮询、不占端口、不开录像，10～20 人对局 CPU 占用不到半个百分点，正常对局几乎无感！<br>
+6.【安全】「低误报阈值」射速异常压到 35 毫秒，远低于最快枪械正常射速；移动超速要求地面连续三次采样；连跳、爆头率等只记录证据，优先保护正常玩家！<br>
+7.【新增】「管理员命令」css_bspac_status 查看状态、css_bspac_reload 热重载配置、css_bspac_unban 与 css_bspac_clear 处理旧记录，不占 .r、.zb 等常用命令！<br>
+8.【新增】「客户端接入预留」插件内置客户端数据桥，日后接入背水反作弊客户端心跳与模块扫描，可直接上报可疑模块、文件异常并联动踢出，扩展性留足！<br>
+9.【调整】「独立部署」只需 BSPACServer.dll 与 bspac_config.json 两个文件，日志与数据全部独立存放，不给服务器添乱！<br>
+10.【调整】总版本号升级至 V2.13.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
         <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.11</span><span class="cl-v">V2.12.0</span><span class="cl-t">重大</span><span class="cl-tt">背水投票系统上线 + 换图与背水投票全面简化</span><span class="cl-a">▸</span></div><div class="cl-b">
 <b>【2026年12月11日更新内容】背水对战平台 &amp; CS2[总版本号 V2.12.0]</b><br><br>
 1.【新增】「背水投票系统 BSPVote V1.2.3」正式上线：打 !tp / !toupiao（或 !ht / !huantu）直接发起换图投票，不用凑人、不用等冷却，1 个人也能换图！<br>
