@@ -517,8 +517,8 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
       <div class="slides" id="slides">
         <div class="slide s1 on">
           <span class="tagline">正 式 发 布</span>
-          <h2>背水对战平台 V2.13.0<br>背水反作弊服务端版上线 · 只踢不封更轻量</h2>
-          <p>「背水反作弊 · 服务端版 V1.1.3」上线：弹道偏移、射速异常、移动超速等十项检测全部开启，命中即记录日志、全服红字提示并延迟 5 秒踢出；只踢不封，轻量低占用，正常对局几乎无感。</p>
+          <h2>背水对战平台 V2.14.0<br>进服大厅反作弊守护联动 · 人机校验 · 安全加固</h2>
+          <p>进服大厅上线「反作弊守护」：点击任意服务器自动唤起本地反作弊客户端，SteamID 与所选服务器实时心跳上报；进入大厅先过人机校验，未验证不预加载，省流量更安全；服务端限速、验签、防重放全面加固。</p>
           <span class="wm">背水</span>
         </div>
         <div class="slide s2">
@@ -554,15 +554,16 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
       <div class="sec-hd rv"><h2>头条新闻</h2><a class="more" onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">更多更新日志 ›</a></div>
       <div class="focus">
         <div class="focus-main rv">
-          <div class="focus-img"><span class="badge">平台要闻</span><span class="glyph">BSP V2.13</span></div>
+          <div class="focus-img"><span class="badge">平台要闻</span><span class="glyph">BSP V2.14</span></div>
           <div class="focus-body">
-            <h3><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.13.0 发布：背水反作弊服务端版上线，检测到异常即踢出不封禁</a></h3>
-            <p>十项检测模块全部开启，命中后记录日志、全服红字提示（玩家名绿色）、延迟 5 秒踢出，被踢玩家屏幕中央持续倒计时提示；事件驱动加 10Hz 轻量采样，只踢不封更省心。</p>
-            <div class="focus-meta"><span>2026.12.20</span><span>版本 V2.13.0</span><span>来源：背水工作室</span></div>
+            <h3><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.14.0 发布：进服大厅反作弊守护联动、人机校验与安全加固</a></h3>
+            <p>大厅新增反作弊守护卡片，点击进服自动拉起本地客户端并上报心跳；Turnstile 人机校验 + 未验证不预加载；心跳后端 Pages 限速、验签、防重放，客户端单文件混淆内置版本号。</p>
+            <div class="focus-meta"><span>2026.12.20</span><span>版本 V2.14.0</span><span>来源：背水工作室</span></div>
           </div>
         </div>
         <ul class="newslist rv rv-d2 m-stagger">
-          <li class="hot"><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.13.0 发布：背水反作弊服务端版上线与只踢不封</a><time>2026.12.20</time></li>
+          <li class="hot"><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.14.0 发布：进服大厅反作弊守护联动与安全加固</a><time>2026.12.20</time></li>
+          <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.13.0 发布：背水反作弊服务端版上线与只踢不封</a><time>2026.12.20</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.12.0 发布：背水投票系统上线与投票流程简化</a><time>2026.12.11</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.11.0 发布：进服大厅改版与桌面快捷方式上线</a><time>2026.11.21</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.10.0 发布：用户专用进服大厅上线与双服节点更新</a><time>2026.10.24</time></li>
@@ -829,8 +830,19 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
 <div class="page" id="p-cl">
   <section class="sec">
     <div class="wrap">
-      <div class="sec-hd rv"><h2>更新日志</h2><span class="more">总版本号 V2.13.0 · 背水反作弊服务端版上线与只踢不封</span></div>
+      <div class="sec-hd rv"><h2>更新日志</h2><span class="more">总版本号 V2.14.0 · 进服大厅反作弊守护联动 · 人机校验 · 安全加固</span></div>
       <div class="cl">
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.20</span><span class="cl-v">V2.14.0</span><span class="cl-t">安全</span><span class="cl-tt">进服大厅反作弊守护联动 + 人机校验 + 安全加固</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年12月20日更新内容】背水对战平台 &amp; CS2[总版本号 V2.14.0]</b><br><br>
+1.【新增】「进服大厅反作弊守护」进服大厅新增反作弊守护卡片，实时显示当前在线守护人数，进服前先过守护这一关！<br>
+2.【新增】「点击进服自动拉起反作弊」玩家在大厅点击任意服务器（主服 / 二服），浏览器自动唤起本地「背水反作弊」客户端，客户端立刻把 SteamID 与所选服务器随心跳上报，玩哪个服就报哪个服，一个不漏！<br>
+3.【新增】「背水反作弊客户端 v0.5.3」单文件自包含 exe（约 66MB，无需安装 .NET、无需额外配置），内置版本号，Release 自动 IL 混淆防反编译；模块扫描全面升级（可疑关键字、幽灵模块、可疑路径、核心模块与系统 DLL 劫持），全程只读不碰内存、不触 VAC！<br>
+4.【新增】「大厅人机校验」进入大厅前先过 Cloudflare Turnstile 人机验证，服务端二次核验；验证组件加载失败或超时自动切换为本地按住 2 秒校验，正常玩家不会被挡在门外！<br>
+5.【优化】「未验证不预加载」人机校验通过前只加载校验所需的一丁点脚本与样式，大厅样式、图片、服务器配置与脚本全部等验证通过后才加载，省流量省带宽，稳！<br>
+6.【安全】「心跳后端加固」心跳服务运行在 Cloudflare Pages（bsp-ac.pages.dev）：HMAC-SHA256 验签、挑战-响应防重放、请求体大小限制、分接口按 IP 限速、管理接口令牌保护（玩家查询与封禁列表不再对公众开放）、安全响应头，防刷量防滥用！<br>
+7.【安全】「客户端协议校验」自定义协议参数严格校验服务器 ID、地址格式与昵称长度，防止恶意网页伪造参数刷屏或污染日志；心跳继续带 clientHash，可核对客户端是否被改包！<br>
+8.【调整】总版本号升级至 V2.14.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
         <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.20</span><span class="cl-v">V2.13.0</span><span class="cl-t">反作弊</span><span class="cl-tt">背水反作弊服务端版上线 + 只踢不封更轻量</span><span class="cl-a">▸</span></div><div class="cl-b">
 <b>【2026年12月20日更新内容】背水对战平台 &amp; CS2[总版本号 V2.13.0]</b><br><br>
 1.【新增】「背水反作弊 · 服务端版 V1.1.3」正式上线：纯服务端部署，全部中文提示，聊天前缀统一「背水反作弊」，不接任何外部系统，独立文件、独立命令，不和现有插件抢道！<br>

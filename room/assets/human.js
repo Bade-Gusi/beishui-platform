@@ -14,12 +14,66 @@
   var gate = document.getElementById('humanGate');
   if (!gate) return;
 
-  function pass(silent) {
-    try { if (!silent) sessionStorage.setItem(GATE_KEY, '1'); } catch (e) { /* ignore */ }
-    document.documentElement.classList.remove('hg-lock');
+  // ---- 人机校验通过后才加载大厅资源（room.css / motion.css / logo / servers.js / motion.js / room.js）----
+  var assetsLoaded = false;
+  var gateRevealed = false;
+
+  function revealGate() {
+    if (gateRevealed) return;
+    gateRevealed = true;
     gate.classList.add('is-passed');
     setTimeout(function () { if (gate && gate.parentNode) gate.parentNode.removeChild(gate); }, 420);
     try { window.dispatchEvent(new CustomEvent('bsp-human-passed')); } catch (e) { /* ignore */ }
+  }
+
+  function loadScript(src, done) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.onload = function () { if (done) done(); };
+    s.onerror = function () { if (done) done(); };
+    document.body.appendChild(s);
+  }
+
+  function addHeadLink(rel, href) {
+    var l = document.createElement('link');
+    l.rel = rel;
+    l.href = href;
+    document.head.appendChild(l);
+  }
+
+  function loadAssets() {
+    if (assetsLoaded) return;
+    assetsLoaded = true;
+
+    // 图标 / manifest / logo 都在校验通过后才加载
+    addHeadLink('apple-touch-icon', 'assets/icon-192.png');
+    addHeadLink('manifest', 'manifest.webmanifest');
+    var logo = document.querySelector('.brand-logo img');
+    if (logo && logo.getAttribute('data-src')) logo.src = logo.getAttribute('data-src');
+
+    // 样式：room.css 加载完成后再淡出校验层，避免无样式闪烁
+    var roomCss = document.createElement('link');
+    roomCss.rel = 'stylesheet';
+    roomCss.href = 'assets/room.css';
+    roomCss.onload = revealGate;
+    roomCss.onerror = revealGate;
+    document.head.appendChild(roomCss);
+    addHeadLink('stylesheet', 'assets/motion.css');
+    setTimeout(revealGate, 1500);
+
+    // 脚本按依赖顺序加载：servers.js → motion.js → room.js（room.js 就绪后自动 init）
+    loadScript('data/servers.js', function () {
+      loadScript('assets/motion.js', function () {
+        loadScript('assets/room.js');
+      });
+    });
+  }
+
+  function pass(silent) {
+    try { if (!silent) sessionStorage.setItem(GATE_KEY, '1'); } catch (e) { /* ignore */ }
+    document.documentElement.classList.remove('hg-lock');
+    loadAssets();
   }
 
   // 本次会话已通过
@@ -86,6 +140,7 @@
     try {
       widgetId = window.turnstile.render(tsEl, {
         sitekey: SITEKEY,
+        action: 'hall_verify',
         theme: 'dark',
         language: 'zh-cn',
         callback: function (token) { verifyToken(token); },

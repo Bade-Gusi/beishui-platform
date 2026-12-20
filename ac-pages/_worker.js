@@ -41,11 +41,84 @@ function corsHeaders(request) {
   };
 }
 
-function jsonResponse(data, status, request) {
+function jsonResponse(data, status, request, extraHeaders) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders(request) }
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'X-Frame-Options': 'DENY',
+      ...corsHeaders(request),
+      ...(extraHeaders || {})
+    }
   });
+}
+
+// ---------------- 安全加固：限速 / 请求体上限 / 管理令牌 ----------------
+
+const RATE_LIMIT_MAX_KEYS = 5000;
+const rateBuckets = new Map();
+let statusCache = { at: 0, data: null };
+const STATUS_CACHE_MS = 10000;
+
+function clientIp(request) {
+  return request.headers.get('CF-Connecting-IP') || request.headers.get('X-Real-IP') || 'unknown';
+}
+
+// 每个实例内存级固定窗口限速（Cloudflare 边缘本身已做 DDoS 清洗，这层挡住应用层滥用与 KV 消耗）
+function allowRate(request, bucket, max, windowMs) {
+  const now = Date.now();
+  if (rateBuckets.size > RATE_LIMIT_MAX_KEYS) {
+    for (const [k, v] of rateBuckets) {
+      if (now - v.start >= windowMs) rateBuckets.delete(k);
+    }
+  }
+  const key = bucket + ':' + clientIp(request);
+  let b = rateBuckets.get(key);
+  if (!b || now - b.start >= windowMs) {
+    b = { start: now, count: 0 };
+    rateBuckets.set(key, b);
+  }
+  b.count++;
+  return b.count <= max;
+}
+
+function tooMany(request) {
+  return jsonResponse({ ok: false, error: 'too many requests' }, 429, request, { 'Retry-After': '30' });
+}
+
+// 限制请求体大小（字节），防止超大 JSON 消耗 CPU/内存
+async function readJsonLimited(request, maxBytes) {
+  const len = Number(request.headers.get('content-length') || 0);
+  if (Number.isFinite(len) && len > maxBytes) return { error: 'payload too large', status: 413 };
+  let text;
+  try { text = await request.text(); }
+  catch { return { error: 'bad body', status: 400 }; }
+  if (typeof text !== 'string' || text.length > maxBytes) return { error: 'payload too large', status: 413 };
+  try {
+    const data = JSON.parse(text);
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) return { error: 'bad json', status: 400 };
+    return { data };
+  } catch {
+    return { error: 'bad json', status: 400 };
+  }
+}
+
+function timingSafeEqualStr(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+// 管理接口（/ac/player、/ac/bans）需要 AC_ADMIN_TOKEN；未配置时一律拒绝（默认安全）
+function isAdmin(request, env) {
+  const expected = env.AC_ADMIN_TOKEN || '';
+  const got = request.headers.get('X-BSP-Admin') || '';
+  if (!expected || !got) return false;
+  return timingSafeEqualStr(got, expected);
 }
 
 async function hmacHex(secret, message) {
@@ -89,15 +162,15 @@ async function handleHeartbeat(request, env) {
   if (!env.AC_SHARED_KEY) return jsonResponse({ ok: false, error: 'server not configured' }, 500, request);
   if (!env.AC_KV) return jsonResponse({ ok: false, error: 'storage not bound' }, 500, request);
 
-  let payload;
-  try { payload = await request.json(); }
-  catch { return jsonResponse({ ok: false, error: 'bad json' }, 400, request); }
+  const parsed = await readJsonLimited(request, 16384);
+  if (parsed.error) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, request);
+  const payload = parsed.data;
 
   const clientId = typeof payload.clientId === 'string' ? payload.clientId : '';
   const nonce = typeof payload.nonce === 'string' ? payload.nonce : '';
   const signature = typeof payload.signature === 'string' ? payload.signature.toLowerCase() : '';
   const timestamp = Number(payload.timestamp);
-  if (!/^[a-z0-9]{4,64}$/.test(clientId) || !nonce || !signature || !Number.isFinite(timestamp)) {
+  if (!/^[a-z0-9]{4,64}$/.test(clientId) || !/^[a-f0-9]{8,64}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(signature) || !Number.isFinite(timestamp)) {
     return jsonResponse({ ok: false, error: 'bad fields' }, 400, request);
   }
 
@@ -127,7 +200,7 @@ async function handleHeartbeat(request, env) {
   }
 
   // 挑战-响应（防重放）：上一跳下发的 challenge 必须在本次心跳原样带回，成功后立刻轮换
-  const incoming = typeof payload.challenge === 'string' ? payload.challenge : '';
+  const incoming = typeof payload.challenge === 'string' ? payload.challenge.slice(0, 64) : '';
   let expectedChallenge = '';
   try { expectedChallenge = (await env.AC_KV.get('chl:' + clientId)) || ''; } catch { /* 首次无挑战 */ }
   if (expectedChallenge && incoming !== expectedChallenge) {
@@ -179,6 +252,10 @@ async function listHeartbeatKeys(env) {
 }
 
 async function handleStatus(request, env) {
+  const nowMs = Date.now();
+  if (statusCache.data && nowMs - statusCache.at < STATUS_CACHE_MS) {
+    return jsonResponse(statusCache.data, 200, request);
+  }
   let online = 0, healthy = 0, running = 0;
   const servers = {};
   if (env.AC_KV) {
@@ -195,12 +272,15 @@ async function handleStatus(request, env) {
       }
     }
   }
-  return jsonResponse({ ok: true, online, healthy, running, servers, updatedAt: new Date().toISOString() }, 200, request);
+  const data = { ok: true, online, healthy, running, servers, updatedAt: new Date().toISOString() };
+  statusCache = { at: nowMs, data };
+  return jsonResponse(data, 200, request);
 }
 
 async function handlePlayer(request, env, url) {
+  if (!isAdmin(request, env)) return jsonResponse({ ok: false, error: 'forbidden' }, 403, request);
   const steamId = clean(url.searchParams.get('steamId') || '', 32);
-  if (!steamId) return jsonResponse({ ok: false, error: 'steamId required' }, 400, request);
+  if (!/^[0-9]{17}$/.test(steamId)) return jsonResponse({ ok: false, error: 'steamId required' }, 400, request);
   if (env.AC_KV) {
     for (const key of await listHeartbeatKeys(env)) {
       const meta = key.metadata || {};
@@ -214,6 +294,7 @@ async function handlePlayer(request, env, url) {
 }
 
 async function handleBans(request, env) {
+  if (!isAdmin(request, env)) return jsonResponse({ ok: false, error: 'forbidden' }, 403, request);
   if (!env.AC_KV) return jsonResponse({ ok: true, bans: [] }, 200, request);
   const bans = [];
   let cursor;
@@ -231,10 +312,9 @@ async function handleBans(request, env) {
 // 人机校验：验证 Cloudflare Turnstile 令牌（大厅进入前的真人校验）
 async function handleVerify(request, env) {
   if (!env.TURNSTILE_SECRET) return jsonResponse({ ok: false, error: 'verify not configured' }, 500, request);
-  let payload;
-  try { payload = await request.json(); }
-  catch { return jsonResponse({ ok: false, error: 'bad json' }, 400, request); }
-  const token = typeof payload.token === 'string' ? payload.token : '';
+  const parsed = await readJsonLimited(request, 2048);
+  if (parsed.error) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, request);
+  const token = typeof parsed.data.token === 'string' ? parsed.data.token : '';
   if (!token || token.length > 2048) return jsonResponse({ ok: false, error: 'token required' }, 400, request);
 
   try {
@@ -245,8 +325,16 @@ async function handleVerify(request, env) {
     if (ip) form.append('remoteip', ip);
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
     const result = await r.json();
-    if (result && result.success === true) return jsonResponse({ ok: true }, 200, request);
-    return jsonResponse({ ok: false, error: 'human verification failed' }, 403, request);
+    if (!result || result.success !== true) return jsonResponse({ ok: false, error: 'human verification failed' }, 403, request);
+    // 只接受来自本站大厅页面的令牌
+    const host = String(result.hostname || '').toLowerCase();
+    if (host && !['bade-gusi.github.io', '127.0.0.1', 'localhost'].includes(host)) {
+      return jsonResponse({ ok: false, error: 'hostname not allowed' }, 403, request);
+    }
+    if (result.action && result.action !== 'hall_verify') {
+      return jsonResponse({ ok: false, error: 'action mismatch' }, 403, request);
+    }
+    return jsonResponse({ ok: true }, 200, request);
   } catch {
     return jsonResponse({ ok: false, error: 'verify upstream error' }, 502, request);
   }
@@ -259,6 +347,16 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(request) });
     }
+
+    // 应用层限速（按 IP + 接口分桶）
+    let allowed = true;
+    if (url.pathname.endsWith('/ac/heartbeat')) allowed = allowRate(request, 'hb', 180, 60000);
+    else if (url.pathname.endsWith('/ac/verify')) allowed = allowRate(request, 'vf', 30, 60000);
+    else if (url.pathname.endsWith('/ac/status')) allowed = allowRate(request, 'st', 180, 60000);
+    else if (url.pathname.endsWith('/ac/player') || url.pathname.endsWith('/ac/bans')) allowed = allowRate(request, 'ad', 60, 60000);
+    else allowed = allowRate(request, 'gen', 60, 60000);
+    if (!allowed) return tooMany(request);
+
     if (url.pathname.endsWith('/ac/heartbeat')) {
       if (request.method !== 'POST') return jsonResponse({ ok: false, error: 'method not allowed' }, 405, request);
       return handleHeartbeat(request, env);
@@ -268,15 +366,17 @@ export default {
       return handleStatus(request, env);
     }
     if (url.pathname.endsWith('/ac/player')) {
+      if (request.method !== 'GET') return jsonResponse({ ok: false, error: 'method not allowed' }, 405, request);
       return handlePlayer(request, env, url);
     }
     if (url.pathname.endsWith('/ac/bans')) {
+      if (request.method !== 'GET') return jsonResponse({ ok: false, error: 'method not allowed' }, 405, request);
       return handleBans(request, env);
     }
     if (url.pathname.endsWith('/ac/verify')) {
       if (request.method !== 'POST') return jsonResponse({ ok: false, error: 'method not allowed' }, 405, request);
       return handleVerify(request, env);
     }
-    return jsonResponse({ ok: true, service: 'bsp-ac', endpoints: ['/ac/heartbeat', '/ac/status', '/ac/player', '/ac/verify'] }, 200, request);
+    return jsonResponse({ ok: true, service: 'bsp-ac' }, 200, request);
   }
 };

@@ -11,10 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="背水进服大厅">
 <title>背水平台 · 用户专用进服大厅</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/room.css">
-<link rel="stylesheet" href="assets/motion.css">
+<link rel="stylesheet" href="assets/human.css">
 </head>
 <body data-motion="full">
 <div class="aurora" aria-hidden="true"></div>
@@ -74,7 +71,7 @@
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-logo"><img src="assets/logo.png" alt="背水对战平台"></div>
+      <div class="brand-logo"><img data-src="assets/logo.png" alt="背水对战平台"></div>
       <div class="brand-text">
         <strong>背水对战平台</strong>
         <span>BEISHUI · AURORA</span>
@@ -109,7 +106,7 @@
     </div>
 
     <div class="sidebar-foot">
-      <div class="ver-chip"><span class="ver-dot"></span>V2.13.0 · AURORA</div>
+      <div class="ver-chip"><span class="ver-dot"></span>V2.14.0 · AURORA</div>
       <p id="launchMode">一键进服 · Steam 协议</p>
     </div>
   </aside>
@@ -145,9 +142,9 @@
       </div>
     </header>
 
-    <section class="notice-bar" id="noticeBar" data-notice-id="v2.13.0" aria-label="公告">
+    <section class="notice-bar" id="noticeBar" data-notice-id="v2.14.0" aria-label="公告">
       <span class="notice-tag"><svg><use href="#i-bell"/></svg>公告</span>
-      <p><b>V2.13.0 背水反作弊服务端版上线</b><span>十项检测全部开启，命中即记录日志、全服红字提示并延迟 5 秒踢出；只踢不封，轻量低占用。</span></p>
+      <p><b>V2.14.0 进服大厅反作弊守护上线</b><span>点击进服自动拉起本地反作弊、心跳绑定所选服务器；人机校验通过后才加载大厅，省流量更安全。</span></p>
       <a class="notice-link" href="../经典版.html" target="_blank" rel="noopener">查看更新日志<svg><use href="#i-chevron"/></svg></a>
       <button class="notice-close" data-action="dismissNotice" aria-label="关闭公告"><svg><use href="#i-x"/></svg></button>
     </section>
@@ -205,7 +202,7 @@
       </button>
       <a class="tool" href="../经典版.html" target="_blank" rel="noopener">
         <span class="tool-icon"><svg><use href="#i-bolt"/></svg></span>
-        <span class="tool-text"><b>更新日志</b><small>V2.13.0 已发布</small></span>
+        <span class="tool-text"><b>更新日志</b><small>V2.14.0 已发布</small></span>
         <svg class="tool-arrow"><use href="#i-chevron"/></svg>
       </a>
     </section>
@@ -307,9 +304,6 @@
 <div id="modalRoot"></div>
 <div id="toastRoot" class="toasts" aria-live="polite"></div>
 
-<script src="data/servers.js"></script>
-<script src="assets/motion.js"></script>
 <script src="assets/human.js"></script>
-<script src="assets/room.js"></script>
 </body>
 </html>
