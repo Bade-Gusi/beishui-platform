@@ -1520,3 +1520,13 @@ html.hg-lock, html.hg-lock body { overflow: hidden; }
 .hg-hold-text { position: relative; z-index: 1; }
 .hg-tip { margin-top: 8px; font-size: 10.5px; color: var(--text-3); }
 @media (prefers-reduced-motion: reduce) { .hg-card { animation: none; } .human-gate { transition: none; } }
+
+/* ---- 未检测到本地反作弊客户端时的下载提示条 ---- */
+.ac-fallback { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 120; display: flex; align-items: center; gap: 14px; width: min(640px, calc(100vw - 32px)); padding: 12px 14px 12px 16px; border-radius: 14px; background: linear-gradient(180deg, rgba(24, 40, 31, .98), rgba(12, 22, 17, .99)); border: 1px solid rgba(34, 217, 126, .35); box-shadow: 0 18px 46px rgba(0, 0, 0, .55); }
+.ac-fallback[hidden] { display: none; }
+.ac-fallback-text { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
+.ac-fallback-text b { display: block; font-size: 12.5px; color: var(--text); margin-bottom: 2px; }
+.ac-fallback-btn { flex: 0 0 auto; height: 34px; padding: 0 14px; font-size: 12px; text-decoration: none; }
+.ac-fallback-close { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--text-3); cursor: pointer; font-size: 13px; }
+.ac-fallback-close:hover { background: rgba(255, 255, 255, .07); color: var(--text); }
+@media (max-width: 560px) { .ac-fallback { flex-wrap: wrap; } .ac-fallback-text { flex-basis: 100%; } }

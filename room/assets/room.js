@@ -1343,6 +1343,14 @@
 
   // 点击进服时同步唤起本地「背水反作弊」客户端（注册了 bspac:// 协议），
   // 客户端会自动开启守护并把 SteamID + 目标服务器随心跳上报。
+  function showAcFallback() {
+    var el = document.getElementById('acFallback');
+    if (!el) return;
+    el.hidden = false;
+    clearTimeout(showAcFallback._t);
+    showAcFallback._t = setTimeout(function () { el.hidden = true; }, 20000);
+  }
+
   function wakeAntiCheat(s, password, done) {
     var cb = typeof done === 'function' ? done : function () {};
     if (state.acOn !== true) { cb(); return; }
@@ -1351,6 +1359,13 @@
       '&name=' + encodeURIComponent(s.name || '');
     if (password) qs += '&password=' + encodeURIComponent(password);
     var uri = 'bspac://join?' + qs;
+
+    // 粗略判断本机是否装/拉起了反作弊：拉起外部程序时浏览器窗口通常会失焦；
+    // 若 1.2 秒内完全没失焦，说明可能没装，直接弹出轻量版下载提示（不阻断进服）。
+    var blurred = false;
+    var onBlur = function () { blurred = true; };
+    try { window.addEventListener('blur', onBlur); } catch (e) { /* ignore */ }
+
     try {
       var a = document.createElement('a');
       a.href = uri;
@@ -1361,8 +1376,13 @@
       a.remove();
       toast('正在唤起本地反作弊客户端…', 'ok');
     } catch (e) { /* 未安装客户端时不影响后续进服 */ }
+
     // 浏览器处理自定义协议需要一点时间，稍后继续原有的 CS2 启动流程
-    setTimeout(cb, 650);
+    setTimeout(function () {
+      try { window.removeEventListener('blur', onBlur); } catch (e) { /* ignore */ }
+      cb();
+      if (state.acOn === true && !blurred) showAcFallback();
+    }, 1200);
   }
 
   function launch(s, password) {
@@ -1857,6 +1877,8 @@
       if (url) { els.acDownload.href = url; els.acDownload.hidden = false; }
       else { els.acDownload.hidden = true; }
     }
+    var fbDl = document.getElementById('acFallbackDownload');
+    if (fbDl && state.acConfig && state.acConfig.downloadUrl) fbDl.href = String(state.acConfig.downloadUrl);
   }
 
   function startAcPolling() {
@@ -1915,7 +1937,8 @@
       acStatus: document.getElementById('acStatus'),
       acNote: document.getElementById('acNote'),
       acOnline: document.getElementById('acOnline'),
-      acDownload: document.getElementById('acDownload')
+      acDownload: document.getElementById('acDownload'),
+      acFallbackClose: document.getElementById('acFallbackClose')
     };
 
     loadPrefs();
@@ -1940,6 +1963,7 @@
     registerServiceWorker();
     checkLocalLaunch();
     startAcPolling();
+    if (els.acFallbackClose) els.acFallbackClose.addEventListener('click', function () { var el = document.getElementById('acFallback'); if (el) el.hidden = true; });
     refresh(false);
   }
 
