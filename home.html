@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<script>try{var t=JSON.parse(localStorage.getItem('bsp-site-gate.v1')||'null');if(!(t&&Number(t.exp)-60>Date.now()/1000)){location.replace('index.html');}}catch(e){location.replace('index.html');}</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>背水对战平台 · 选择版本</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0E1729;
+  --ink-2:#16233D;
+  --accent:#B0231F;
+  --gold:#C9A34E;
+  --green:#22D97E;
+  --text:#F2F5F9;
+  --text2:#A9B4C6;
+  --text3:#6C778C;
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.20);
+  --font-serif:'Noto Serif SC','Songti SC','SimSun',Georgia,serif;
+  --font-sans:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --font-mono:'JetBrains Mono','SF Mono',monospace;
+}
+html,body{min-height:100%}
+body{
+  font-family:var(--font-sans);background:var(--ink);color:var(--text);
+  line-height:1.7;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  display:flex;flex-direction:column;min-height:100vh;position:relative;overflow-x:hidden;
+}
+/* 背景装饰 */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(60% 55% at 18% 8%,rgba(176,35,31,.16),transparent 60%),
+    radial-gradient(55% 50% at 85% 12%,rgba(34,217,126,.10),transparent 60%),
+    radial-gradient(70% 60% at 50% 110%,rgba(201,163,78,.10),transparent 60%);
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(70% 65% at 50% 40%,#000,transparent 85%);
+  mask-image:radial-gradient(70% 65% at 50% 40%,#000,transparent 85%);
+}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px}
+
+.wrap{position:relative;z-index:2;width:100%;max-width:1040px;margin:0 auto;padding:0 24px}
+
+/* 顶部小条 */
+.topnote{
+  position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;
+  max-width:1040px;margin:0 auto;padding:20px 24px 0;font-size:12px;color:var(--text3);letter-spacing:.05em;width:100%;
+}
+.topnote .l{display:flex;align-items:center;gap:8px}
+.topnote .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.topnote .r{font-family:var(--font-mono)}
+@media(max-width:600px){.topnote .r{display:none}}
+
+/* 主体 */
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:36px 0 28px;position:relative;z-index:2}
+.hero{text-align:center;margin-bottom:40px}
+.crest{
+  width:92px;height:92px;margin:0 auto 20px;background:#fff;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;padding:10px;
+  box-shadow:0 16px 44px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08);
+  animation:floaty 5s ease-in-out infinite;
+}
+.crest img{width:100%;height:100%;object-fit:contain;display:block}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero h1{
+  font-family:var(--font-serif);font-size:clamp(28px,4.4vw,42px);font-weight:700;
+  letter-spacing:.14em;line-height:1.3;text-indent:.14em;
+}
+.hero .en{
+  margin-top:10px;font-family:var(--font-mono);font-size:11.5px;
+  letter-spacing:.4em;color:var(--text3);text-transform:uppercase;
+}
+.hero .rule{width:56px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px auto 16px}
+.hero p{font-size:14px;color:var(--text2);max-width:620px;margin:0 auto;line-height:1.9}
+
+/* 选择卡片 */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{
+  position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:transform .3s cubic-bezier(.34,1.4,.64,1),border-color .3s,box-shadow .3s;
+  cursor:pointer;
+}
+.card:hover{transform:translateY(-7px);border-color:var(--line-2);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.card.gov:hover{border-color:rgba(176,35,31,.65);box-shadow:0 26px 60px rgba(176,35,31,.22)}
+.card.cls:hover{border-color:rgba(34,217,126,.6);box-shadow:0 26px 60px rgba(34,217,126,.20)}
+
+/* 缩略预览 */
+.prev{height:168px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);flex-shrink:0}
+.prev .bar{position:absolute;left:0;right:0;top:0;height:26px;display:flex;align-items:center;gap:5px;padding:0 12px}
+.prev .bar i{width:8px;height:8px;border-radius:50%;display:block}
+.prev .chrome{position:absolute;left:0;right:0;top:26px;bottom:0;padding:14px 16px}
+.prev .ln{height:6px;border-radius:3px;margin-bottom:8px}
+.prev .ln.w1{width:62%}.prev .ln.w2{width:86%}.prev .ln.w3{width:74%}.prev .ln.w4{width:48%}
+.prev .row{display:flex;gap:8px;margin-top:12px}
+.prev .blk{flex:1;height:44px;border-radius:6px}
+/* 政务预览 */
+.card.gov .prev{background:#fff}
+.card.gov .bar{background:#0F1A2E}
+.card.gov .bar i{background:#B0231F}
+.card.gov .bar i:nth-child(2){background:#C9A34E}
+.card.gov .bar i:nth-child(3){background:#2E8B57}
+.card.gov .chrome{background:#F4F6F9}
+.card.gov .ln{background:#D3DAE4}
+.card.gov .ln.h{background:#16233D;height:10px;width:50%;margin-bottom:12px}
+.card.gov .blk{background:#fff;border:1px solid #E2E7EE}
+/* 经典预览 */
+.card.cls .prev{background:#0A1510}
+.card.cls .bar{background:rgba(255,255,255,.04);border-bottom:1px solid #2A3330}
+.card.cls .bar i{background:#22D97E}
+.card.cls .bar i:nth-child(2){background:#06D8A0}
+.card.cls .bar i:nth-child(3){background:#4A7BC5}
+.card.cls .chrome{background:#0D1A12}
+.card.cls .ln{background:#243029}
+.card.cls .ln.h{background:#22D97E;height:10px;width:50%;margin-bottom:12px;opacity:.85}
+.card.cls .blk{background:#15201A;border:1px solid #2A3330}
+
+/* 卡片文字 */
+.body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
+.tagline{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pill{font-size:10.5px;letter-spacing:.1em;padding:3px 10px;border-radius:20px;font-family:var(--font-mono)}
+.card.gov .pill{background:rgba(176,35,31,.16);color:#FF8F8A;border:1px solid rgba(176,35,31,.35)}
+.card.cls .pill{background:rgba(34,217,126,.13);color:var(--green);border:1px solid rgba(34,217,126,.32)}
+.card h2{font-family:var(--font-serif);font-size:22px;font-weight:700;letter-spacing:.04em;margin-bottom:4px}
+.card .sub{font-size:12px;color:var(--text3);font-family:var(--font-mono);letter-spacing:.06em;margin-bottom:12px}
+.card p.desc{font-size:13px;color:var(--text2);line-height:1.85;flex:1}
+.feats{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 20px}
+.feats span{font-size:11px;color:var(--text2);border:1px solid var(--line);border-radius:4px;padding:3px 9px}
+.enter{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px;border-radius:10px;font-size:14px;font-weight:500;letter-spacing:.06em;
+  transition:all .25s;border:1px solid transparent;
+}
+.card.gov .enter{background:var(--accent);color:#fff}
+.card.gov .enter:hover{background:#C92A25}
+.card.cls .enter{background:var(--green);color:#062015}
+.card.cls .enter:hover{background:#3EE892}
+.enter .arw{transition:transform .25s}
+.card:hover .enter .arw{transform:translateX(4px)}
+.badge-last{
+  position:absolute;top:12px;right:12px;z-index:3;font-size:10px;letter-spacing:.08em;
+  background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);
+  padding:3px 9px;border-radius:20px;backdrop-filter:blur(4px);
+}
+
+/* 底部 */
+footer{
+  position:relative;z-index:2;text-align:center;padding:18px 24px 26px;
+  font-size:12px;color:var(--text3);line-height:2;
+}
+footer .kbd{display:inline-block;font-family:var(--font-mono);font-size:11px;border:1px solid var(--line-2);border-radius:4px;padding:1px 7px;margin:0 3px;color:var(--text2)}
+footer .cp{color:rgba(217,45,74,.6);font-size:11px}
+
+/* 进服大厅入口 */
+.quick-room{margin:0 0 24px}
+.quick-room a{
+  position:relative;
+  display:flex;align-items:center;gap:16px;
+  padding:18px 22px;border-radius:14px;
+  background:
+    radial-gradient(90% 140% at 0% 0%,rgba(34,217,126,.18),transparent 58%),
+    linear-gradient(135deg,rgba(34,217,126,.12),rgba(6,216,160,.04));
+  border:1px solid rgba(34,217,126,.42);
+  color:var(--text);text-decoration:none;
+  box-shadow:0 14px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.quick-room a:hover{transform:translateY(-2px);border-color:rgba(34,217,126,.75);box-shadow:0 18px 46px rgba(34,217,126,.18)}
+.qr-icon{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:14px;background:rgba(34,217,126,.14);border:1px solid rgba(34,217,126,.34);color:var(--green);flex-shrink:0}
+.qr-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qr-text{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.qr-tag{display:inline-flex;align-self:flex-start;align-items:center;font-size:9px;letter-spacing:.14em;color:var(--green);background:rgba(34,217,126,.1);border:1px solid rgba(34,217,126,.26);border-radius:999px;padding:2px 8px;margin-bottom:5px}
+.qr-text b{font-size:17px;letter-spacing:.02em}
+.qr-text small{font-size:11.5px;color:var(--text2);margin-top:3px}
+.qr-cta{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:10px;font-size:12.5px;font-weight:600;color:#052316;background:linear-gradient(180deg,var(--green),#06d8a0);box-shadow:0 4px 18px rgba(34,217,126,.28);transition:filter .2s,transform .2s}
+.quick-room a:hover .qr-cta{filter:brightness(1.05);transform:translateX(2px)}
+
+/* 入场动画 */
+.anim{opacity:0;transform:translateY(18px);animation:up .7s ease-out forwards}
+@keyframes up{to{opacity:1;transform:translateY(0)}}
+.d1{animation-delay:.05s}.d2{animation-delay:.14s}.d3{animation-delay:.24s}.d4{animation-delay:.34s}.d5{animation-delay:.44s}
+
+@media(max-width:820px){
+  .pick{grid-template-columns:1fr;gap:18px}
+  main{padding:24px 0}
+  .hero{margin-bottom:28px}
+  .prev{height:140px}
+  .quick-room a{padding:15px 16px;gap:12px}
+  .qr-cta{display:none}
+  .qr-text b{font-size:15.5px}
+}
+@media(max-width:600px){
+  .hero h1{letter-spacing:.1em}
+  .crest{width:76px;height:76px}
+  footer{font-size:11.5px}
+  .qr-icon{width:42px;height:42px;border-radius:11px}
+  .qr-icon svg{width:20px;height:20px}
+  .qr-tag{display:none}
+  .qr-text small{font-size:10.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .anim{opacity:1;transform:none}
+  .crest{animation:none}
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bsp-anim.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body data-bsp-page-loader data-bsp-loader-msg="正在进入背水对战平台..." data-motion="full">
+
+
+
+<div class="topnote">
+  <div class="l"><span class="dot"></span>背水工作室 · 高性能服务器统一布控中心</div>
+  <div class="r">BEISHUI · BSP · V2.14.0</div>
+</div>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="crest anim d1"><img src="logo.png" alt="背水对战平台徽标"></div>
+    <h1 class="anim d2">背水对战平台</h1>
+    <div class="en anim d2">Choose Your Interface</div>
+    <div class="rule anim d2"></div>
+    <p class="bsp-motto bsp-motto--pill anim d3">
+      <span class="bsp-motto-kicker">平台理念</span>
+      <span class="bsp-motto-text">我们致力于打造一个<em>人人为我，我为人人</em>的平台！</span>
+    </p>
+    <p class="anim d3">请选择您偏好的浏览版本。两种版本内容完全一致，仅为界面风格不同，进入后可随时于顶部切换。</p>
+  </div>
+
+  <div class="quick-room anim d3">
+    <a href="room/" target="_blank" rel="noopener">
+      <span class="qr-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m10 8 4 2.5-4 2.5Z"/></svg>
+      </span>
+      <span class="qr-text">
+        <span class="qr-tag">用户专用 · V2.14.0 已上线</span>
+        <b>背水平台进服大厅</b>
+        <small>首屏快速进服 · 服务器状态 · 桌面快捷方式</small>
+      </span>
+      <span class="qr-cta">立即进入 <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <div class="pick">
+    <!-- 政务版 -->
+    <a class="card gov anim d4" href="政务版.html" data-v="gov">
+      <span class="badge-last" data-last="gov" hidden>上次访问</span>
+      <div class="prev">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="chrome">
+          <div class="ln h"></div>
+          <div class="ln w2"></div>
+          <div class="ln w3"></div>
+          <div class="ln w4"></div>
+          <div class="row"><span class="blk"></span><span class="blk"></span><span class="blk"></span></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="tagline"><span class="pill">NEW · 新版</span></div>
+        <h2>政务版</h2>
+        <div class="sub">OFFICIAL PORTAL STYLE</div>
+        <p class="desc">参考政务门户设计的庄重风格：深藏蓝报头、白底正文、衬线标题、轮播焦点图与新闻公告栏，信息层次清晰，适合正式查阅。</p>
+        <div class="feats"><span>焦点轮播</span><span>新闻公告</span><span>数据概览</span><span>信息公开</span></div>
+        <div class="enter">进入政务版 <span class="arw">→</span></div>
+      </div>
+    </a>
+
+    <!-- 经典版 -->
+    <a class="card cls anim d5" href="经典版.html" data-v="cls">
+      <span class="badge-last" data-last="cls" hidden>上次访问</span>
+      <div class="prev">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="chrome">
+          <div class="ln h"></div>
+          <div class="ln w2"></div>
+          <div class="ln w3"></div>
+          <div class="ln w4"></div>
+          <div class="row"><span class="blk"></span><span class="blk"></span><span class="blk"></span></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="tagline"><span class="pill">CLASSIC · 经典</span></div>
+        <h2>经典版</h2>
+        <div class="sub">DARK ESPORTS STYLE</div>
+        <p class="desc">原有翠绿深色电竞风：毛玻璃质感、粒子浮动背景、卡片式布局与滚动揭示动效，沉浸感强，适合快速浏览服务器信息。</p>
+        <div class="feats"><span>翠绿深色</span><span>毛玻璃</span><span>粒子动效</span><span>卡片布局</span></div>
+        <div class="enter">进入经典版 <span class="arw">→</span></div>
+      </div>
+    </a>
+  </div>
+</main>
+
+<footer>
+  <div>按 <span class="kbd">1</span> 政务版 · <span class="kbd">2</span> 经典版 · <span class="kbd">3</span> 进服大厅</div>
+  <div>背水对战平台 · 背水工作室 · 服务器管理 / 购买定制 QQ 2994938720</div>
+  <div class="cp">版权所有 @ 侵权必究 · <a href="动效预览.html" style="color:var(--primary);text-decoration:none">动效预览</a> · 不要源代码公开</div>
+</footer>
+
+<script>
+/* 记录/展示上次访问 */
+(function(){
+  var last=null;
+  try{last=localStorage.getItem('bsp_version')}catch(e){}
+  if(last){
+    var b=document.querySelector('.badge-last[data-last="'+last+'"]');
+    if(b)b.hidden=false;
+  }
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('click',function(){
+      try{localStorage.setItem('bsp_version',c.getAttribute('data-v'))}catch(e){}
+    });
+  });
+  /* 键盘 1 / 2 / 3 快捷键 */
+  document.addEventListener('keydown',function(e){
+    if(e.key==='1')location.href='政务版.html';
+    if(e.key==='2')location.href='经典版.html';
+    if(e.key==='3')window.open('room/','_blank','noopener');
+  });
+})();
+</script>
+  <script src="bsp-anim.js" defer></script>
+  <script src="motion.js" defer></script>
+</body>
+</html>

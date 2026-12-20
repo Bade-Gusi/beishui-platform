@@ -14,6 +14,7 @@
   var FONTS_URL = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap';
 
   var page = document.documentElement.getAttribute('data-gate-page') || 'site';
+  var target = document.documentElement.getAttribute('data-gate-target') || '';
   var gate = document.getElementById('humanGate');
   var assetsLoaded = false;
   var finished = false;
@@ -88,6 +89,12 @@
     });
   }
 
+  function proceed() {
+    // 入口壳页：校验通过后带着本地令牌跳到真正的内容页（内容页守卫检测到令牌直接放行）
+    if (target) { location.replace(target); return; }
+    reveal();
+  }
+
   function reveal() {
     document.documentElement.classList.remove('hg-lock');
     if (gate) {
@@ -100,11 +107,11 @@
   // ---------- 已有有效令牌：直接通行，不加载验证组件、不请求验证接口 ----------
   if (readToken()) {
     finished = true;
-    reveal();
+    proceed();
     return;
   }
 
-  if (!gate) { loadDeferred(); return; }
+  if (!gate) { proceed(); return; }
 
   document.documentElement.classList.add('hg-lock');
 
@@ -145,7 +152,7 @@
           saveToken(data.token, data.exp);
           setStatus('校验通过，正在进入…', 'ok');
           finished = true;
-          reveal();
+          proceed();
         } else {
           setStatus('校验未通过，请重新完成上方验证', 'err');
           if (window.turnstile && widgetId !== null) {
@@ -207,7 +214,7 @@
         saveToken('local-fallback', Math.floor(Date.now() / 1000) + 12 * 3600);
         setStatus('校验通过，正在进入…', 'ok');
         finished = true;
-        reveal();
+        proceed();
       }, 2000);
     };
     var cancelHold = function () {

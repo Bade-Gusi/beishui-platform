@@ -1,0 +1,1352 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<script>try{var t=JSON.parse(localStorage.getItem('bsp-site-gate.v1')||'null');if(!(t&&Number(t.exp)-60>Date.now()/1000)){location.replace('index.html');}}catch(e){location.replace('index.html');}</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>背水对战平台 · 经典版 · BeiShui</title>
+<style>
+/* ========== Reset & Variables ========== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#0D1A12;
+  --bg-alt:#0A1510;
+  --surface:#15201A;
+  --surface-hover:#1E2822;
+  --primary:#22D97E;
+  --primary-soft:#1A3D2A;
+  --accent:#06D8A0;
+  --accent-soft:#1A3D2A;
+  --danger:#EF4444;
+  --text:#F2F5F3;
+  --text2:#C0CCBF;
+  --text3:#808C86;
+  --border:#2A3330;
+  --border2:#3A5048;
+  /* 经典版统一使用无衬线（黑体），与线上现状观感保持一致。
+     注：--font-serif / --font-mono 原先从未定义，导致引用它们的声明全部失效并回退到默认字体；
+     这里显式定义成同一套无衬线栈，渲染结果不变。
+     如需宋体标题或等宽代码，把对应那行换成 serif / monospace 栈即可。 */
+  --font-sans:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --font-serif:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --font-mono:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --radius-sm:8px;
+  --radius:12px;
+  --radius-lg:16px;
+  --shadow:0 4px 20px rgba(0,0,0,0.45);
+  --shadow-hover:0 8px 40px rgba(0,0,0,0.55);
+}
+body{
+  font-family:var(--font-sans);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+::selection{background:var(--primary-soft);color:var(--primary)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+a{color:var(--primary);text-decoration:none}
+
+/* ========== Navigation ========== */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:52px;display:flex;align-items:center;padding:0 24px;
+  background:rgba(13,26,18,0.92);
+  backdrop-filter:blur(20px) saturate(1.2);
+  -webkit-backdrop-filter:blur(20px) saturate(1.2);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;max-width:1120px;margin:0 auto;
+}
+.nav-brand{
+  font-family:var(--font-serif);font-size:13px;font-weight:600;
+  color:var(--text);letter-spacing:.02em;margin-right:20px;flex-shrink:0;
+  white-space:nowrap;
+}
+.nav-center{display:flex;align-items:center;gap:2px}
+.nav-links{display:flex;gap:2px}
+.nav-links a{
+  padding:6px 12px;font-size:13px;font-weight:500;
+  color:var(--text2);text-decoration:none;border-radius:var(--radius-sm);
+  cursor:pointer;transition:color .2s ease;position:relative;
+}
+.nav-links a:hover{color:var(--text);background:var(--primary-soft)}
+.nav-links a.act{color:var(--primary);background:var(--primary-soft)}
+.nav-links a.nav-community{color:var(--primary)}
+.nav-links a.nav-community:hover{color:var(--text);background:var(--primary-soft)}
+.nav-new{font-size:8.5px;font-family:var(--font-mono);letter-spacing:.08em;color:var(--accent);margin-left:4px;vertical-align:2px}
+.nav-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-switch{
+  padding:6px 14px;font-size:12px;color:var(--text2);
+  border:1px solid var(--border);background:transparent;
+}
+.nav-switch:hover{border-color:var(--primary);color:var(--primary);background:transparent;transform:translateY(-1px)}
+@media(max-width:768px){.nav-switch{padding:5px 9px;font-size:11px}.nav-actions{gap:6px}}
+@media(max-width:480px){.nav-switch{padding:4px 7px;font-size:10px}}
+
+/* ========== Page Transitions ========== */
+.page{
+  display:none;padding-top:52px;min-height:100vh;
+  opacity:0;transform:translateY(10px);
+  transition:opacity .35s ease-out,transform .35s ease-out;
+}
+.page.act{display:block}
+.page.enter{opacity:1;transform:translateY(0)}
+.page.exit{opacity:0;transform:translateY(-8px);transition-duration:.2s;transition-timing-function:ease-in}
+
+/* ========== Hero ========== */
+.hero{
+  text-align:center;padding:72px 24px 44px;
+  max-width:940px;margin:0 auto;position:relative;
+}
+.hero::before{
+  content:'';position:absolute;top:-30%;left:50%;
+  transform:translateX(-50%);width:min(640px,80vw);height:400px;
+  background:radial-gradient(ellipse,var(--primary-soft) 0%,transparent 70%);
+  pointer-events:none;opacity:.6;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 22px;border-radius:24px;
+  background:var(--primary-soft);color:var(--primary);
+  font-size:15px;font-weight:600;margin-bottom:24px;
+  letter-spacing:.03em;position:relative;
+}
+.hero h1{
+  font-family:var(--font-serif);
+  font-size:clamp(27px,4.2vw,41px);font-weight:700;
+  line-height:1.68;margin-bottom:0;position:relative;
+  letter-spacing:.02em;
+  max-width:860px;margin-left:auto;margin-right:auto;
+}
+.hero h1 .hl{color:var(--primary)}
+.hero-divider{
+  width:36px;height:2px;border-radius:1px;
+  background:var(--primary);margin:20px auto;opacity:.4;
+}
+.hero-p{
+  font-size:15px;color:var(--text2);
+  max-width:700px;margin:0 auto 28px;line-height:1.9;
+  position:relative;
+}
+.hero-sub{
+  font-size:13px;color:var(--text3);
+  margin-bottom:24px;position:relative;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 24px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;font-family:inherit;
+  text-decoration:none;cursor:pointer;transition:all .25s ease-out;
+  border:1px solid transparent;line-height:1.4;
+}
+.btn-p{
+  background:var(--primary);color:#FCFDFC;border-color:var(--primary);
+}
+.btn-p:hover{
+  opacity:.88;transform:translateY(-1.5px);
+  box-shadow:0 4px 14px rgba(26,138,72,0.2);
+}
+.btn-o{
+  background:transparent;border-color:var(--border);color:var(--text);
+}
+.btn-o:hover{background:var(--surface-hover);border-color:var(--border2);transform:translateY(-1px)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
+
+/* ========== Section ========== */
+.sec{max-width:1168px;margin:0 auto;padding:48px 24px}
+.sec-hd{margin-bottom:26px}
+.sec-hd h2{
+  font-family:var(--font-serif);
+  font-size:24px;font-weight:600;margin-bottom:6px;
+}
+.sec-hd p{font-size:14px;color:var(--text2);line-height:1.6}
+
+/* ========== Block ========== */
+.block{
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px 28px;margin-bottom:14px;
+  background:var(--surface);font-size:15px;color:var(--text2);line-height:1.95;
+}
+.block strong{color:var(--text)}
+.bullet{
+  margin-bottom:11px;padding-left:20px;position:relative
+}
+.bullet:last-child{margin-bottom:0}
+.bullet::before{
+  content:'●';position:absolute;left:0;
+  color:var(--primary);font-size:9px;top:.45em;
+}
+
+/* ========== Metric Cards ========== */
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:10px;margin-bottom:24px;
+}
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px 22px;
+  transition:transform .25s ease-out,box-shadow .25s ease-out,border-color .25s ease-out;
+}
+.card:hover{
+  border-color:var(--border2);box-shadow:var(--shadow-hover);transform:translateY(-2px);
+}
+.card .l{
+  font-size:11px;font-weight:600;color:var(--text3);
+  margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;
+}
+.card .v{font-size:19px;font-weight:600;font-family:var(--font-serif)}
+.ct{display:inline-block;transition:color .3s ease-out}
+.card .s{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5}
+
+/* ========== Game List ========== */
+.gl{display:grid;gap:10px}
+.g{
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 24px;background:var(--surface);
+  box-shadow:var(--shadow);
+  border-left:3px solid var(--border);
+  transition:box-shadow .25s ease-out;
+}
+.g:hover{box-shadow:var(--shadow-hover)}
+.g.cs2{border-left-color:var(--primary)}
+.g.mc{border-left-color:var(--accent)}
+.g.ot{border-left-color:#4A7BC5}
+.gt{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;flex-wrap:wrap;gap:8px;
+}
+.gt h3{font-size:15px;font-weight:600}
+.gts{display:flex;gap:4px;flex-wrap:wrap}
+.tg{
+  padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500;letter-spacing:.02em;
+}
+.tg-g{background:var(--primary-soft);color:var(--primary)}
+.tg-y{background:var(--accent-soft);color:var(--accent)}
+.tg-b{background:#EEF3FF;color:#3366CC}
+.tg-gy{background:var(--bg-alt);color:var(--text3)}
+.gi{font-size:13px;color:var(--text2);line-height:1.85}
+.gi .ip{
+  display:inline-flex;padding:4px 12px;
+  background:var(--bg-alt);border:1px solid var(--border);
+  border-radius:5px;font-family:var(--font-mono);font-size:12px;
+  color:var(--primary);cursor:pointer;margin:5px 4px 5px 0;
+  transition:all .2s ease-out;user-select:none;
+}
+.gi .ip:hover{border-color:var(--primary);background:var(--primary-soft)}
+.gd{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.gd span{
+  padding:2px 8px;background:var(--bg-alt);border:1px solid var(--border);
+  border-radius:4px;font-size:11px;color:var(--text2);
+  transition:border-color .2s ease-out;
+}
+.gd span:hover{border-color:var(--border2)}
+
+/* ========== Changelog Accordion ========== */
+.cl{display:grid;gap:4px}
+.cl-i{
+  border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;background:var(--surface);
+}
+.cl-h{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 18px;cursor:pointer;
+  transition:background .2s ease-out;user-select:none;
+}
+.cl-h:hover{background:var(--surface-hover)}
+.cl-d{
+  font-size:12px;font-weight:600;color:var(--primary);
+  font-family:var(--font-mono);min-width:82px;
+}
+.cl-v{
+  font-size:11px;color:var(--text3);
+  font-family:var(--font-mono);min-width:56px;
+}
+.cl-t{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500}
+.cl-a{
+  font-size:10px;color:var(--text3);margin-left:auto;
+  transition:transform .35s ease-out;opacity:.4;
+}
+.cl-i.op .cl-a{transform:rotate(90deg);opacity:.7}
+.cl-b{
+  padding:0 18px 0 104px;max-height:0;
+  overflow:hidden;font-size:13px;color:var(--text2);
+  line-height:1.85;transition:max-height .35s ease-out,padding .35s ease-out;
+}
+.cl-i.op .cl-b{max-height:6000px;padding-bottom:14px;padding-top:2px}
+.cl-b code{
+  padding:1px 5px;background:var(--bg-alt);border-radius:4px;
+  font-family:var(--font-mono);font-size:12px;color:var(--accent);
+}
+
+/* ========== 服务器 MOTD ========== */
+.motd{
+  display:flex;align-items:center;gap:14px;
+  margin:10px 0 12px;padding:14px 16px;
+  border:1px solid var(--border2);border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--bg-alt),var(--surface));
+}
+.motd-ic{
+  flex-shrink:0;width:46px;height:46px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--primary-soft);color:var(--primary);
+  font-size:13px;font-weight:700;letter-spacing:.02em;
+  border:1px solid var(--border2);
+}
+.motd-bd{min-width:0}
+.motd-l1{font-size:15px;font-weight:600;color:var(--primary);line-height:1.4}
+.motd-l2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mtag{
+  padding:1px 8px;border-radius:4px;font-size:11px;
+  background:var(--primary-soft);color:var(--primary);
+}
+.mtxt{font-size:12px;color:var(--text3)}
+
+/* ========== 命令速查 · 分组标题 ========== */
+.cm-hd{
+  margin:0 0 14px;padding-left:12px;
+  border-left:3px solid var(--primary);
+  font-size:17px;font-weight:600;color:var(--text);line-height:1.4;
+}
+.cm-hd.mc{border-left-color:var(--accent)}
+.cm-hd small{margin-left:10px;font-size:12px;font-weight:400;color:var(--text3)}
+
+/* ========== Table ========== */
+.tbl-wrap{
+  overflow-x:auto;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface);
+  margin-bottom:10px;
+}
+table{
+  width:100%;border-collapse:collapse;
+  font-size:13px;
+}
+th{
+  text-align:left;padding:10px 14px;
+  background:var(--bg-alt);color:var(--text3);
+  font-weight:600;font-size:11px;
+  text-transform:uppercase;letter-spacing:.04em;
+  border-bottom:1px solid var(--border);
+}
+td{
+  padding:10px 14px;color:var(--text2);
+  border-bottom:1px solid var(--border);
+}
+tr:last-child td{border-bottom:none}
+tr td:first-child{font-weight:500;color:var(--text);font-family:var(--font-mono);font-size:12px}
+tr:hover td{background:var(--primary-soft)}
+
+/* ========== Notification ========== */
+.noti{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:14px 18px;border:1px solid var(--border);
+  border-radius:var(--radius);font-size:13px;color:var(--text2);
+  line-height:1.75;margin-bottom:10px;background:var(--surface);
+}
+
+/* ========== Step cards ========== */
+.steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:8px;margin:14px 0;
+}
+.st{
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;background:var(--bg-alt);position:relative;
+  transition:border-color .25s ease-out;
+}
+.st:hover{border-color:var(--border2)}
+.st .n{
+  position:absolute;top:8px;right:14px;
+  font-size:28px;font-weight:700;font-family:var(--font-mono);
+  color:var(--primary-soft);line-height:1;transition:color .25s ease-out;
+}
+.st:hover .n{color:var(--primary)}
+.st h4{font-size:13px;font-weight:600;margin-bottom:4px}
+.st p{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* ========== Sponsor Grid ========== */
+.sps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:28px}
+.sp{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 18px;border:1px solid var(--border);
+  border-radius:var(--radius-sm);background:var(--surface);
+  font-size:13px;color:var(--text2);text-decoration:none;
+  transition:all .25s ease-out;font-family:inherit;cursor:pointer;
+}
+.sp:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1.5px)}
+.sp.gd{
+  background:linear-gradient(135deg,var(--accent-soft),transparent 80%);
+  border-color:rgba(184,134,11,0.2);
+  color:var(--accent);
+}
+.sp.gd:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(184,134,11,0.12)}
+
+/* ========== List ========== */
+.lst{list-style:none;padding:0}
+.lst li{
+  padding:4px 0 4px 18px;position:relative;
+  font-size:13px;color:var(--text2);line-height:1.7;
+}
+.lst li::before{
+  content:'';position:absolute;left:0;top:12px;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--primary);opacity:.35;
+}
+
+/* ========== Footer ========== */
+footer{
+  text-align:center;border-top:1px solid var(--border);
+  padding:24px;margin-top:24px;
+}
+footer p{font-size:12px;color:var(--text3)}
+footer .cp{color:rgba(217,45,74,0.5);font-size:11px;margin-top:6px}
+footer .ver{font-size:10px;color:var(--text3);opacity:.4;margin-top:4px;letter-spacing:.03em}
+
+/* ========== Toast Notification ========== */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--text);color:var(--bg);padding:12px 24px;
+  border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  opacity:0;transition:all .35s ease-out;z-index:200;
+  pointer-events:none;white-space:nowrap;
+}
+.toast.sh{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ========== Reveal Animations ========== */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .55s ease-out,transform .55s ease-out}
+.rv.in{opacity:1;transform:translateY(0)}
+.rv-d1{transition-delay:.06s}.rv-d2{transition-delay:.12s}.rv-d3{transition-delay:.18s}.rv-d4{transition-delay:.24s}.rv-d5{transition-delay:.30s}
+
+/* ========== Extra animations ========== */
+@keyframes pulse-glow{
+  0%,100%{box-shadow:0 0 0 0 rgba(26,138,72,0.12)}
+  50%{box-shadow:0 0 0 6px rgba(26,138,72,0)}
+}
+.hero-badge{animation:pulse-glow 3s ease-in-out infinite}
+.block{transition:border-color .3s,box-shadow .3s ease-out}
+.block:hover{border-color:var(--border2);box-shadow:var(--shadow-hover)}
+.sp{transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.sp:hover{transform:translateY(-2px) scale(1.03)}
+.g{transition:box-shadow .25s ease-out,transform .25s ease-out}
+.g:hover{box-shadow:var(--shadow-hover);transform:translateY(-1px)}
+
+/* Hero entrance */
+.he{opacity:0;transform:translateY(18px);transition:opacity .5s ease-out,transform .5s ease-out}
+.he.in{opacity:1;transform:translateY(0)}
+
+/* ========== Responsive ========== */
+@media(max-width:768px){
+  nav{padding:0 14px;height:48px}
+  .nav-brand{display:none}
+  .nav-center{min-width:0;overflow-x:auto;scrollbar-width:none}
+  .nav-center::-webkit-scrollbar{display:none}
+  .nav-links a{padding:5px 8px;font-size:12px}
+  .hero{padding:60px 16px 40px}
+  .hero::before{width:100vw;height:280px;top:-20%}
+  .sec{padding:40px 16px}
+  .block{padding:16px 18px}
+  .card{padding:16px 18px}
+  .g{padding:16px 18px}
+  .cards{grid-template-columns:1fr 1fr}
+  .cl-b{padding-left:18px}
+  th,td{padding:8px 10px}
+}
+@media(max-width:480px){
+  .cards{grid-template-columns:1fr}
+  .nav-links{gap:0}
+  .nav-links a{padding:4px 6px;font-size:11px}
+}
+
+/* ========== Reduced Motion ========== */
+/* Back to Top */
+.btt{
+  position:fixed;bottom:24px;right:24px;z-index:99;
+  width:36px;height:36px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text2);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:translateY(16px);
+  transition:all .3s ease-out;pointer-events:none;
+  font-family:var(--font-sans);
+}
+.btt.sh{opacity:1;transform:translateY(0);pointer-events:auto}
+.btt:hover{border-color:var(--primary);color:var(--primary)}
+
+/* Floating Particles */
+#pts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.pt{
+  position:absolute;border-radius:50%;
+  background:var(--primary);opacity:0;
+  animation:ptf linear infinite;
+}
+@keyframes ptf{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  5%{opacity:0.06}
+  90%{opacity:0.04}
+  100%{transform:translateY(-5vh) scale(1);opacity:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:0.01ms!important;
+    transition-duration:0.01ms!important;
+  }
+  .rv,.he{opacity:1;transform:none}
+  .page{opacity:1;transform:none}
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bsp-anim.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body data-motion="full">
+
+
+
+<!-- ===== Navigation ===== -->
+<div id="pts"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="nav-center">
+      <span class="nav-brand">背水工作室旗下的高性能服务器群组</span>
+      <div class="nav-links">
+        <a class="act" onclick="sw('home')">平台</a>
+        <a onclick="sw('games')">游戏</a>
+        <a onclick="sw('cmds')">命令</a>
+        <a onclick="sw('cl')">更新日志</a>
+        <a onclick="sw('sp')">赞助</a>
+        <a onclick="sw('demo')">Demo</a>
+        <a class="nav-community" href="room/" target="_blank" rel="noopener">进服大厅<span class="nav-new">NEW</span></a>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn nav-switch" title="返回版本选择">⇄ 切换版本</a>
+      <a href="#" onclick="sw('sp')" class="btn btn-p" style="padding:6px 14px;font-size:12px">赞助</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== 平台 ===== -->
+<div class="page act enter" id="p-home">
+  <div class="hero">
+    <h1 class="he" style="transition-delay:.1s">我们始终坚持，<br>您每一个 <span class="hl">Tick</span> 的操作<br>都应该被值得看到</h1>
+    <div class="hero-divider he" style="transition-delay:.18s" aria-hidden="true"></div>
+    <div class="hero-sub he" style="transition-delay:.22s">1w+ 自研代码插件 · 助力电竞赛事 · 总版本号 V2.14.0 | 进服大厅反作弊守护联动 · 人机校验 · 安全加固</div>
+    <p class="hero-p he" style="transition-delay:.28s">基于高性能服务器架构的电竞对战平台。自研代码插件体系，持续优化中的对局体验。</p>
+    <div class="bsp-motto bsp-motto--pill he" style="transition-delay:.32s">
+      <span class="bsp-motto-kicker">平台理念</span>
+      <span class="bsp-motto-text">我们致力于打造一个<em>人人为我，我为人人</em>的平台！</span>
+    </div>
+    <div class="acts he" style="transition-delay:.36s">
+      <a href="#" onclick="sw('games')" class="btn btn-p">游戏列表</a>
+      <a href="https://1821451126.share.123pan.cn/123pan/VrDpjv-hfOYd" target="_blank" class="btn btn-o" data-bsp-loading="700">配套软件下载（先解压再运行）</a>
+      <a href="#" onclick="sw('sp');nt('谢谢你的好意，但是我们确实没有这个需求')" class="btn btn-o">加入我们</a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="block rv rv-d1">
+      <div class="bullet">欢迎来到本平台！服务器当前线路由中国联通提供网络支持，此网络用户可能比其它家的快1~3ms左右！如果你对三毫秒的延迟发烧的话，请更换自家宽带！</div>
+      <div class="bullet"><a href="https://hsfaka.cn/shop/BSP" target="_blank">CS2赞助链接</a> · 推荐直接加管理员好友赞助</div>
+      <div class="bullet"><a href="https://afdian.com/a/Bade-Gusi" target="_blank" style="color:var(--accent)">赞助链接</a> · 推荐直接加管理员好友赞助</div>
+      <div class="bullet"><a href="https://hsfaka.cn/shop/BSP" target="_blank" style="color:var(--text2)">赞助榜</a> · 点我跳转</div>
+      <div class="bullet">延迟测试：省内标准为20ms+、中部地区50ms+、广州等地区65ms+、新疆85ms+</div>
+      <div class="bullet"><a href="#" onclick="sw('cl')" style="color:var(--text2)">服务器更新日志</a> · 点我跳转</div>
+    </div>
+
+    <div class="block rv rv-d2" style="text-align:center;font-weight:600;color:var(--text);font-size:15px">! 全平台跨核心调度延迟不超过1毫秒 !</div>
+
+    <div class="cards">
+      <div class="card rv rv-d2"><div class="l">归属</div><div class="v" style="color:var(--primary)">背水工作室</div><div class="s">高性能统一布控中心 · 公网 IPv4</div></div>
+      <div class="card rv rv-d3"><div class="l">网络</div><div class="v" style="color:#1A9C8C">中国联通</div><div class="s">优先带宽 · TCP/UDP 超宽频道</div></div>
+      <div class="card rv rv-d4"><div class="l">服务器配置</div><div class="v"><span class="ct" data-to="14">0</span>核/<span class="ct" data-to="24">0</span>线程</div><div class="s">3.2GHz · 16GB 三星 ECC · 400W</div></div>
+      <div class="card rv rv-d4"><div class="l">位置 · 延迟</div><div class="v" style="color:var(--accent)">辽宁联通 · <span class="ct" data-to="6">0</span>ms</div><div class="s">最低 6ms</div></div>
+    </div>
+
+    <div class="block rv rv-d3">
+      <div class="bullet">本服务器归属于背水工作室旗下的高性能服务器统一管理布控中心，拥有公网IPV4地址，享受中国联通优先带宽特权，辽宁省内TCP/UDP超宽频道优先带宽权限！可以做到7×24小时不间断运行无压力，可同时开设多个大型游戏服务器。</div>
+      <div class="bullet">单台搭载14核24线程（单核峰值3.2GHz）/16GB三星ECC纠错内存。单台功率约400W左右，经测试，我的世界108人同时在线或10人反方向跑图无压力！2022年，我们的平台建立，至今已有<span class="ct" data-to="4">0</span>年历史！历年发展，用爱发电！日积月累，精益求精！极低的价格，出色的性能！</div>
+      <div class="bullet"><strong>后续升级计划：</strong>CPU由3.2GHz改为4.7GHz</div>
+      <div class="bullet"><strong>收费标准：</strong>服务器为免费运营，无需购买通行证，但服务器运行维护的开支是笔不小的费用，您可以自己购买vip来赞助服务器，您的名称将会出现在赞助榜上。但目前辽宁地区服务器购买无需开设费用，其他地区还请支付架设费用！</div>
+      <div class="bullet"><strong>服务器位置：</strong>当前服务器所在地：[中国辽宁联通] 最低延迟：[6ms]</div>
+    </div>
+
+    <div class="block rv rv-d4">
+      <strong>【赛事承办】</strong><br>
+      背水平台提供电竞赛事服务，平台提供专业的赛事服务器代理。优秀的服务器资源，让您轻松举办《CS:GO》、《我的世界》、《Dread Hunger》等电竞比赛和活动。<br>
+      <strong>服务器管理/购买定制请联系QQ：</strong>2994938720
+    </div>
+  </div>
+
+  <footer class="rv">
+    <p>背水对战平台 · 背水工作室</p>
+    <p>服务器管理/购买定制请联系QQ：2994938720</p>
+    <p class="cp">版权所有@侵权必究 · <a href="动效预览.html" style="color:var(--primary);text-decoration:none">动效预览</a> · 不要源代码公开</p>
+    <p class="ver">网站版本 V2.1</p>
+  </footer>
+</div>
+
+<!-- ===== 游戏 ===== -->
+<div class="page" id="p-games">
+  <div class="sec">
+    <div class="sec-hd rv"><h2>游戏列表</h2><p>下方将展示服务器全部已完成部署的游戏列表</p></div>
+
+    <div class="noti rv rv-d1">
+      <span>IPV4地址几乎不会改变，但为避免DDOS意外，请收藏本网站或关注群内官方通知。公益服务器免费试用，性能相同。公益服务器统一使用辽宁联通IPV4地址转发，购买服务器后如需使用其它地区服务器请告知。公益服务器默认为休眠状态，无法直接链接，如需使用请联系管理。</span>
+    </div>
+
+    <div class="gl">
+      <div class="g cs2 rv rv-d2">
+        <div class="gt"><h3>CS2 · Counter-Strike 2</h3><div class="gts"><span class="tg tg-g">VAC</span><span class="tg tg-g">自研 4000+/场</span><span class="tg tg-y">部分 7×24H</span></div></div>
+        <div class="gi">
+          【统一使用V社VAC反作弊】背水对战平台。平台拥有自主研发的相关插件每场比赛近4000+的自研代码插件运行，摒弃千篇一律的体验，从原始出发。<br>
+          请到顶端下载服务器配套进服软件。快捷，方便，实用。<br>
+          极高成熟度，拥有丰富的开服经验。<br>
+          服务器链接时不考虑用户是否使用国服还是国际服启动，平台推荐国际服启动。<br>
+          关闭vac指令：<code style="color:var(--accent);font-family:var(--font-mono);font-size:12px;background:var(--bg-alt);padding:1px 5px;border-radius:4px">-insecure</code>（因为服务器依赖VAC反作弊，关闭VAC后将被服务器屏蔽）<br>
+          <span class="ip" onclick="cp(this)">frp-hip.com:30355</span>
+          <span class="ip" onclick="cp(this)">frp-hip.com:30355</span>
+          <div style="margin-top:4px;font-size:12px;color:var(--text3)">服务器文件更新时间：详情见更新公告</div>
+        </div>
+      </div>
+
+      <div class="g mc rv rv-d3">
+        <div class="gt"><h3>我的世界 · Minecraft</h3><div class="gts"><span class="tg tg-y">BAC3.0</span><span class="tg tg-y">部分 7×24H</span></div></div>
+        <div class="motd">
+          <div class="motd-ic">MC</div>
+          <div class="motd-bd">
+            <div class="motd-l1">背水专用赛级服务器</div>
+            <div class="motd-l2"><span class="mtag">支持IPV6直连</span><span class="mtag">全员实名</span><span class="mtxt">高频 · 高配 · 高流畅</span></div>
+          </div>
+        </div>
+        <div class="gi">
+          BAC3.0自研反作弊：服务端已部署。极高成熟度，拥有丰富的开服经验。<br>
+          <a href="https://afdian.com/p/0164034c016c11ebafcb52540025c377" target="_blank">点我下载PCL2启动器</a><br>
+          版本：群内通知 · 下载链接：下载在QQ文件<br>
+          <span class="ip" onclick="cp(this)">frp-hip.com:28523</span>
+          <div class="gd"><span>惊变一百天</span><span>mc卡丁车</span><span>乌托邦3.2</span><span>雾中人</span><span>随机空岛</span><span>灾难直线</span><span>暮色森林最新版</span></div>
+        </div>
+      </div>
+
+      <div class="g ot rv rv-d4">
+        <div class="gt"><h3>Dread Hunger</h3><div class="gts"><span class="tg tg-b">BAC3.0</span><span class="tg tg-gy">完善中</span></div></div>
+        <div class="gi">BAC3.0自研反作弊：基础功能部署。基础功能已完成，有待完善。版本：群内通知。链接IP请私信管理员。</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" class="rv rv-d5">
+        <div class="g ot" style="margin:0"><div class="gt"><h3 style="font-size:14px">KOOK</h3><div class="gts"><span class="tg tg-g">在线</span></div></div><div class="gi">联系管理员</div></div>
+        <div class="g ot" style="margin:0"><div class="gt"><h3 style="font-size:14px">TeamSpeak（TS语音软件）</h3><div class="gts"><span class="tg tg-g">部分 7×24H</span></div></div><div class="gi">链接IP请私信管理员</div></div>
+      </div>
+
+      <div class="sec-hd rv" style="margin-top:44px"><h2>支持的设备与版本</h2><p>我的世界服务器 · 进服前请对照确认</p></div>
+      <div class="tbl-wrap rv rv-d1">
+        <table>
+          <thead><tr><th>项目</th><th width="62%">支持范围</th></tr></thead>
+          <tbody>
+            <tr><td>服务端版本</td><td>Paper 1.21.11</td></tr>
+            <tr><td>Java 版客户端</td><td><strong>1.8 ~ 26.3 全版本互通</strong>，已部署跨版本支持，不必在意自己是哪个版本，直接连即可</td></tr>
+            <tr><td>支持的设备</td><td>Windows / macOS / Linux 均可（Java 版本身跨平台）</td></tr>
+            <tr><td>基岩版（手机 / 平板 / 主机）</td><td>暂不支持，仅提供 Java 版入口</td></tr>
+            <tr><td>推荐启动器</td><td>PCL2（Windows）、HMCL（全平台）</td></tr>
+            <tr><td>进服地址</td><td>frp-hip.com:28523</td></tr>
+            <tr><td>首次进服</td><td>需先注册：<code>/register 密码 密码</code>；之后每次进服用 <code>/login 密码</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 更新日志 ===== -->
+<div class="page" id="p-cl">
+  <div class="sec">
+    <div class="sec-hd rv"><h2>更新日志</h2><p>总版本号 V2.14.0 · 进服大厅反作弊守护联动 · 人机校验 · 安全加固</p></div>
+    <div class="cl">
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.20</span><span class="cl-v">V2.14.0</span><span class="cl-t">安全</span><span class="cl-tt">进服大厅反作弊守护联动 + 人机校验 + 安全加固</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年12月20日更新内容】背水对战平台 &amp; CS2[总版本号 V2.14.0]</b><br><br>
+1.【新增】「进服大厅反作弊守护」进服大厅新增反作弊守护卡片，实时显示当前在线守护人数，进服前先过守护这一关！<br>
+2.【新增】「点击进服自动拉起反作弊」玩家在大厅点击任意服务器（主服 / 二服），浏览器自动唤起本地「背水反作弊」客户端，客户端立刻把 SteamID 与所选服务器随心跳上报，玩哪个服就报哪个服，一个不漏！<br>
+3.【新增】「背水反作弊客户端 v0.5.3」单文件自包含 exe（约 66MB，无需安装 .NET、无需额外配置），内置版本号，Release 自动 IL 混淆防反编译；模块扫描全面升级（可疑关键字、幽灵模块、可疑路径、核心模块与系统 DLL 劫持），全程只读不碰内存、不触 VAC！<br>
+4.【新增】「全站人机校验」整个官网（首页、经典版、政务版、进服大厅）进入前只需验证一次：通过 Cloudflare Turnstile 人机验证后领取通行令牌并保存在本地，之后全站所有页面直接通行、不再重复验证；验证组件加载失败或超时自动切换为本地按住 2 秒校验，正常玩家不会被挡在门外！<br>
+5.【优化】「未验证不预加载」人机校验通过前，全站只加载极小的校验脚本与样式，网站字体、图片、动画样式与脚本、大厅配置全部等验证通过后才按需加载，最大程度节省流量和带宽！<br>
+6.【安全】「心跳后端加固」心跳服务运行在 Cloudflare Pages（bsp-ac.pages.dev）：HMAC-SHA256 验签、挑战-响应防重放、请求体大小限制、分接口按 IP 限速、管理接口令牌保护（玩家查询与封禁列表不再对公众开放）、安全响应头，防刷量防滥用！<br>
+7.【安全】「客户端协议校验」自定义协议参数严格校验服务器 ID、地址格式与昵称长度，防止恶意网页伪造参数刷屏或污染日志；心跳继续带 clientHash，可核对客户端是否被改包！<br>
+8.【调整】总版本号升级至 V2.14.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.20</span><span class="cl-v">V2.13.0</span><span class="cl-t">反作弊</span><span class="cl-tt">背水反作弊服务端版上线 + 只踢不封更轻量</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年12月20日更新内容】背水对战平台 &amp; CS2[总版本号 V2.13.0]</b><br><br>
+1.【新增】「背水反作弊 · 服务端版 V1.1.3」正式上线：纯服务端部署，全部中文提示，聊天前缀统一「背水反作弊」，不接任何外部系统，独立文件、独立命令，不和现有插件抢道！<br>
+2.【新增】「十项检测模块」默认全部开启：弹道偏移、射速异常、移动超速三项行为检测，加上视角突变、连跳节奏、空中匀速、爆头率异常、空中命中、频繁改名、异常视角七项观察，暴力挂很难蒙混过关！<br>
+3.【反作弊】「命中即处理」记录日志 → 全服红字提示（玩家名绿色高亮）→ 延迟 5 秒踢出，被踢玩家屏幕中央持续显示倒计时提示，让他亲眼看见自己被请出服务器！<br>
+4.【反作弊】「只踢不封」不记分、不封禁、不处死，玩家重进零门槛，再犯照样再踢；想先观察还能一键切回干跑模式，怎么稳妥怎么来！<br>
+5.【优化】「服务器性能」事件驱动加 10Hz 轻量采样，不挂钩子、不轮询、不占端口、不开录像，10～20 人对局 CPU 占用不到半个百分点，正常对局几乎无感！<br>
+6.【安全】「低误报阈值」射速异常压到 35 毫秒，远低于最快枪械正常射速；移动超速要求地面连续三次采样；连跳、爆头率等只记录证据，优先保护正常玩家！<br>
+7.【新增】「管理员命令」css_bspac_status 查看状态、css_bspac_reload 热重载配置、css_bspac_unban 与 css_bspac_clear 处理旧记录，不占 .r、.zb 等常用命令！<br>
+8.【新增】「客户端接入预留」插件内置客户端数据桥，日后接入背水反作弊客户端心跳与模块扫描，可直接上报可疑模块、文件异常并联动踢出，扩展性留足！<br>
+9.【调整】「独立部署」只需 BSPACServer.dll 与 bspac_config.json 两个文件，日志与数据全部独立存放，不给服务器添乱！<br>
+10.【调整】总版本号升级至 V2.13.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.11</span><span class="cl-v">V2.12.0</span><span class="cl-t">重大</span><span class="cl-tt">背水投票系统上线 + 换图与背水投票全面简化</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年12月11日更新内容】背水对战平台 &amp; CS2[总版本号 V2.12.0]</b><br><br>
+1.【新增】「背水投票系统 BSPVote V1.2.3」正式上线：打 !tp / !toupiao（或 !ht / !huantu）直接发起换图投票，不用凑人、不用等冷却，1 个人也能换图！<br>
+2.【新增】「换图投票」选图=同意，选“不换图”=反对，不投票/超时=同意；只有“不换图”超过在线人数一半才不换，完全没人选就按同意随机换一张！<br>
+3.【新增】「背水模式投票」每图首回合自动暂停，询问是否启用 beishui.cfg，并明确告诉玩家要启用哪个配置文件；弃权同样视为同意，1 个人投“否”才否决！<br>
+4.【新增】「地图池」支持官方图和工坊 ID，随机候选自动排除当前图与最近玩过的图，最近地图记录落盘，重启不丢！<br>
+5.【优化】「投票界面」改用聊天列表，不再每 tick 刷中心 HUD，避开 NETWORK_DISCONNECT_OVERFLOW 的高风险源；!1~!6 选择、!8 翻页，简单直接！<br>
+6.【优化】「暂停稳定性」按 MatchWaitingForResume 判定暂停/解除，命令后多等 2 秒过场再连续确认；暂停后 5 秒宽限，连续 3 秒未暂停才判外部解除，彻底告别“显示暂停却不取消”！<br>
+7.【修复】「单人选图」去掉“至少 2 人才能开选图投票”的限制，1 个人也能正常选图，超时按同意随机换图！<br>
+8.【修复】「配置与人数」配置固定为 configs/plugins/BSPVote/BSPVote.json；观战者/Bot/HLTV 不计入换图人数，投票开始后加入的玩家默认无本轮票权！<br>
+9.【安全】「状态清理」单会话互斥、断线清票、超时结算，换图/重载自动清理计时器与菜单，绝不留暂停状态！<br>
+10.【调整】「1v1 单挑」组件正式下线：由于 1v1 功能插件体积臃肿、实际利用率极低，已删除 1v1 单挑功能组件及相关插件，服务器更轻量、维护更省心！<br>
+11.【调整】总版本号升级至 V2.12.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.11.21</span><span class="cl-v">V2.11.0</span><span class="cl-t">重大</span><span class="cl-tt">进服大厅全面改版 + 桌面快捷方式与 CS2 雪地更新</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年11月21日更新内容】背水对战平台 &amp; CS2[总版本号 V2.11.0]</b><br><br>
+1.【新增】「进服大厅」首屏新增快速进服区：主服、二服直接平铺展示，「快速进入」按钮置顶，打开页面不用往下翻就能进服，推荐节点自动排在前面！<br>
+2.【优化】进服大厅整体重排：服务器卡片放大「进入服务器」按钮，新增进服步骤、连接方式与进服提示；搜索、筛选、收藏、详情、本地设置全部保留，手机端自动单列，低配设备也能流畅打开。<br>
+3.【新增】进服大厅支持创建桌面快捷方式：首次进入会询问是否添加，同意后通过浏览器安装为独立应用；不支持安装的浏览器可下载 .url 快捷方式，拖到桌面即可。只创建快捷方式，不安装后台程序，也不收集任何数据！<br>
+4.【新增】进服大厅顶部新增公告栏：版本更新、服务器维护和 CS2 更新会在这里第一时间展示，可随时关闭，不挡操作。<br>
+5.【服务器】同步更新CS2服务器游戏文件，以适配最新版本（含最新雪地更新内容），主服 30355、二服 30356 正常开放！<br>
+6.【优化】官网首页进服大厅入口上移：从版本选择卡下方移到版本选择卡上方，入口图标改为统一的专业图标，进服大厅一步直达。<br>
+7.【新增】进服大厅接入实时状态服务：配好状态地址后，玩家进入页面就能自动读取在线人数，每 30 秒刷新一次；标签页隐藏时暂停请求，省流量也省资源，服务不可用时自动回退静态配置，绝不显示假人数！<br>
+8.【调整】总版本号升级至 V2.11.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.10.24</span><span class="cl-v">V2.10.0</span><span class="cl-t">重大</span><span class="cl-tt">用户专用进服大厅上线 + 双服节点与官网入口</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年10月24日更新内容】背水对战平台 &amp; CS2[总版本号 V2.10.0]</b><br><br>
+1.【新增】「背水平台用户专用进服大厅」正式上线：官网首页、经典版、政务版顶部均新增入口，进入后也能一键返回官网，来回切换不用再记地址！<br>
+2.【新增】进服大厅支持本地直连启动 CS2：运行 start.cmd 后点击「进服」，会优先直接启动 cs2.exe 并带上 -steam +connect 参数；本地服务未运行时自动回退到 Steam 协议，两种方式都能进服！<br>
+3.【新增】服务器节点更新：保留主服 frp-hip.com:30355，新增二服 frp-hip.com:30356，玩家可按需选择；使用本地服务时大厅会通过 A2S 自动同步在线人数、地图与延迟。<br>
+4.【优化】清理服务器列表：移除本地测试服、局域网服等玩家用不到的条目，只保留可对外连接的正式节点，列表更干净，不容易误点。<br>
+5.【优化】进服大厅品牌统一：页面由「社区服大厅」更名为「背水平台用户专用进服大厅」，标题、侧边栏、官网入口与页脚文案全部同步。<br>
+6.【优化】图片资源大幅压缩：logo 从约 1MB 压缩到约 70KB，页面加载更快，对低配置设备和手机流量更友好。<br>
+7.【修复】修复了玩家误以为网页「本地设置」能修改线上服务器的问题：现在明确标注「仅本机」，并提示线上列表由管理员通过 GitHub 仓库维护，避免误解。<br>
+8.【安全】进服大厅新增启动接口校验：只允许本机页面调用直接启动 CS2，并校验服务器地址与密码字符；公开网页仍为只读，玩家无法在线增删全局服务器。<br>
+9.【说明】本地直连仅在运行 start.cmd 时可用；通过 GitHub Pages 访问时会自动使用 Steam 协议进服。如无法唤起 Steam，请确认 Steam 已安装并登录，或复制 connect 指令到控制台。<br>
+10.【优化】「战况播报」改为逐人分行显示：打中几个敌人就报几行，每行都以你的「名字[阵营]:」开头，谁还剩多少血一目了然，再也不用在一长串里找人名了！<br>
+11.【优化】播报范围扩大到全队：已经阵亡的队友现在也能收到 .hp 报点，躺着也能帮队友记信息，全队情报一个不漏！<br>
+12.【调整】已击杀的敌人不再出现在播报里，只报还活着的目标，剩下的血量清清楚楚，报点更干脆。<br>
+13.【调整】总版本号升级至 V2.10.0，官网首页、经典版、政务版与更新日志版本号同步更新。
+</div></div>
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.10.08</span><span class="cl-v">V2.9.0</span><span class="cl-t">重大</span><span class="cl-tt">进服被踢（溢出）问题根因修复</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年10月08日更新内容】背水对战平台 &amp; CS2[总版本号 V2.9.0]</b><br><br>
+1.【修复】彻底修复了部分玩家进服时被服务器踢出（提示「溢出」或 NETWORK_DISCONNECT_OVERFLOW）的问题：这次终于揪出根因了 —— CS2 引擎会统计「服务端处理某名玩家消息花了多少 CPU 时间」，一旦超过阈值就直接断开这名玩家，而官方默认阈值卡得很紧：服务端自己切地图、执行配置、开始录制 demo 就会有 140~250 毫秒的卡顿，进服那一瞬间这笔开销正好记在正在加载地图的玩家头上，于是一次卡顿就被判成「溢出」踢下线。现已把引擎的突发阈值从 200 毫秒放宽到 1500 毫秒（持续阈值 20→50），正常进服不会再被误踢，恶意刷屏依然会被拦住！<br>
+2.【说明】如果你之前遇到过进服被踢：那不是你的网络问题，也不是被误判作弊。现在这条误踢路径已经堵上，重新连接即可，不影响账号与对局数据。<br>
+3.【网站】官网更新日志与全站版本号同步至 V2.9.0，网站版本号 V2.0→V2.1。<br>
+4.【调整】总版本号升级至 V2.9.0。
+</div></div>
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.10.07</span><span class="cl-v">V2.8.0</span><span class="cl-t">重大</span><span class="cl-tt">比赛系统升级 + 战况播报 / 全员透视 + 溢出问题说明</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年10月07日更新内容】背水对战平台 &amp; CS2[总版本号 V2.8.0]</b><br><br>
+1.【新增】全新「战况播报」功能：阵亡后只需输入 .hp，就能把自己本回合打中了谁、打中几枪、对面还剩多少血，自动报给还活着的队友，报点再也不用靠喊了！<br>
+2.【新增】新增「全员透视」娱乐模式：管理员一条指令即可开关全场穿墙轮廓，开透视服、练枪服一句话的事！颜色、可见距离、可见队伍与播报文案均可在配置文件中调整，改完重载即刻生效。<br>
+3.【优化】比赛系统同步升级至上游最新版 MatchZy 0.9.1：地图加载、比分统计、暂停与回合回溯等一批问题一并修复，比赛更加稳定！<br>
+4.【优化】比赛系统完成品牌与中文化适配：插件名改为「背水比赛系统」，聊天前缀「背水平台」、管理前缀「背水管理」，服务器名格式一并更换，伤害报告与准备提示全部中文化。<br>
+5.【优化】比赛指令按国内习惯重新排布：准备改为 .zb、重开改为 .ck、比赛模式改为 .jj，且 ! 前缀（!zb / !ck / !jj）同样可用，怎么顺手怎么来！<br>
+6.【修复】修复了提示文案与实际指令不一致的问题：此前提示玩家输入 .ready，但该指令早已改名，照着打没有反应；现已同步 12 个语言文件，不会再出现这种情况。<br>
+7.【修复】修复了 C4 倒计时可能把玩家挤出服务器的问题：原版在炸弹最后 15 秒会每帧为每名玩家刷新中心倒计时（每秒 64 次），会占满客户端的网络消息通道；现已改为每秒刷新一次，显示效果不变，发送量降至原来的 1/64！<br>
+8.【说明】关于部分玩家遇到的「溢出错误」：近期有玩家在进服时被服务器断开，提示「溢出」或 NETWORK_DISCONNECT_OVERFLOW。这不是你的网络问题，也不是被误判作弊 —— CS2 引擎对「服务端待发给客户端的网络消息」有数量上限，当服务器在某一瞬间卡顿（切换地图、执行配置、开始录制 demo 等）、而恰好有玩家正在加载地图时，这名玩家排队待收的消息就会堆满，被引擎判定为溢出并断开连接。本次已修复其中一处确实会造成「消息洪水」的原因（即上一条的 C4 倒计时），其余卡顿来源仍在继续排查。遇到这种情况重新连接即可，不影响账号与对局数据。<br>
+9.【优化】针对本次 CS2 更新后的新运行环境（.NET 10 / CounterStrikeSharp V1.0.376）提前完成插件适配，新增插件同时提供新旧两套编译产物，服务器升级时即插即用，无需等待。<br>
+10.【优化】插件源码统一编码规范，杜绝中文字符在部分环境下被编译成乱码的问题。<br>
+11.【调整】总版本号升级至 V2.8.0。
+</div></div>
+      <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.09.25</span><span class="cl-v">V2.7.0</span><span class="cl-t" style="background:var(--primary-soft);color:var(--primary)">重大</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年09月25日更新内容】背水对战平台 &amp; CS2[总版本号 V2.7.0]</b><br><br>
+1.【新增】官网「我的世界」区块新增服务器 MOTD 展示：背水专用赛级服务器 · 支持 IPV6 直连 · 全员实名 · 高频 / 高配 / 高流畅。<br>
+2.【新增】「命令速查」补齐我的世界服务器玩家指令共 19 条，涵盖注册登录、传送、家、传送点、私信与基础查询。<br>
+3.【优化】「命令速查」重构为「CS2 服务器」与「我的世界 · Minecraft」两个分区，按游戏分类，玩家查找更直观。<br>
+4.【调整】平台配套软件下载链接更新为最新网盘地址。<br>
+5.【优化】经典版整站排版调整：放宽内容宽度并与顶部导航左右对齐，同时优化标题行距、区块间距与正文可读性。<br>
+6.【修复】修复经典版样式表根节点缺失闭合符号的问题（该缺陷会导致整站基础样式声明失效）。<br>
+7.【修复】补齐经典版三个缺失的字体变量，统一字体回退表现。<br>
+8.【修复】修复经典版数据卡片行右侧出现空档的问题。<br>
+9.【新增】我的世界服务器正式部署 Paper 1.21.11 服务端，插件体系含登录注册、传送与基础命令、权限管理、防熊回滚、跨版本兼容、公告与反作弊。<br>
+10.【优化】我的世界服务器完成全站中文化，登录提示、命令说明、公告与名牌均显示中文。<br>
+11.【新增】我的世界服务器 MOTD 上线，服务器列表中即可看到线路与实名标识。<br>
+12.【调整】总版本号升级至 V2.7.0。
+</div></div>
+      <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.09.14</span><span class="cl-v">V2.4.0</span><span class="cl-t" style="background:var(--primary-soft);color:var(--primary)">重大</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年09月14日更新内容】背水对战平台 &amp; CS2[总版本号 V2.4.0]</b><br><br>
+1.【新增】全新「访问认证」功能：SakuraFrp 隧道开启访问密码后，只需在平台内填入隧道地址与密码，客户端自动完成认证，再也不用来回开浏览器手动认证！<br>
+2.【新增】支持 TOTP 两步验证：可填 6 位动态码，也可直接填 Base32 密钥由客户端自动算码，安全再上一台阶。<br>
+3.【新增】启动游戏前自动完成隧道认证（可在窗口内关闭此行为），认证失败也仅提示、不影响启动，稳妥省心。<br>
+4.【新增】「记住密码」「记住我(persist_auth)」均已支持，密码与密钥仅加密保存在玩家本机，绝不明文外泄。<br>
+5.【优化】访问认证窗口界面与服务器管理窗口统一风格（标题栏 / 卡片 / 操作区），并内置官方教程入口与版本要求说明。<br>
+6.【修复】修复了访问认证窗口输入框点不进去、输入内容不显示的问题，改为自适应高度输入框，输入体验恢复正常。<br>
+7.【优化】更新中心升级：更新源改为读取官网版本清单，并在下载后强制校验文件完整性（SHA256），校验不通过直接拒绝安装，杜绝更新包被替换的风险。<br>
+8.【优化】平台数据更规范：配置、登录状态、日志、服务器列表、聊天缓存统一迁移到独立数据目录，并自动迁移旧文件，装到任何盘符都不会再丢配置。<br>
+9.【优化】登录状态（Token）改为加密保存，降低本机被读取的风险。<br>
+10.【优化】网络请求新增超时与自动重试，服务器抖动时不再长时间卡住界面。<br>
+11.【优化】异常处理改进：程序异常会写入日志与崩溃文件，便于快速定位问题，不再"默默无反应"。<br>
+12.【优化】「官方网站」入口移至客户端顶栏醒目位置，一键直达官网。<br>
+13.【安全】移除客户端内置的管理口令，改由服务端校验，避免口令随客户端外泄。<br>
+14.【安全】仓库不再跟踪本地敏感文件（登录状态、设置、日志），并补充忽略规则。<br>
+15.【服务器】新增管理员鉴权接口 POST /api/admin/auth；广播增加频率限制（3 次/分钟）；广播历史改为 Redis 持久化并保留最近 100 条。<br>
+16.【修复】修正快速匹配确认逻辑的异步返回值问题，提升匹配稳定性。<br>
+17.【调整】客户端版本号升级至 V2.4.0。<br>
+</div></div>
+
+      <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.09.11</span><span class="cl-v">V2.3.0</span><span class="cl-t" style="background:var(--primary-soft);color:var(--primary)">重大</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年09月11日更新内容】背水对战平台 &amp; CS2[总版本号 V2.3.0]</b><br><br>
+1.【新增】全新专业更新中心！启动后自动检测新版本，清晰展示当前版本与最新版本，一眼看清是否需要更新。<br>
+2.【新增】更新内容一目了然：支持滚动查看完整更新日志，新功能、修复项不再错过。<br>
+3.【新增】一键更新：点击"立即更新"即可自动下载更新包，实时显示下载进度与百分比，下载完成后自动安装并重启平台，无需手动解压替换。<br>
+4.【新增】主界面顶部新增更新横幅，发现新版本时醒目提示"立即更新 / 稍后"。<br>
+5.【优化】更新提示更人性化：每个版本仅自动弹窗提醒一次，点击"稍后提醒"后不再反复打扰。<br>
+6.【修复】修复了更新检查仓库地址前后不一致的问题，更新检测更可靠。<br>
+7.【优化】启动环境检测（调试器、虚拟机、显卡设备、显示器等）全面改为"仅提示不拦截"：检测到情况只作友善提醒，游戏照常启动，不再因误报挡住玩家。<br>
+8.【优化】重复启动优化：检测到平台已在运行时不再强制结束进程，仅提示"平台已在运行"，允许继续使用。<br>
+9.【优化】首次启动引导可跳过：服务器地址可"跳过，稍后设置"，取消配置也能直接进入登录界面。<br>
+10.【修复】修复了部分玩家点击启动后游戏无法拉起的问题——该问题由一处启动判断逻辑错误导致，现已彻底修复。<br>
+11.【修复】修复了取消服务器配置后无法进入登录界面的问题，首次使用更顺畅。<br>
+12.【优化】启动异常时自动降级：即使检测流程出错也会尽力拉起游戏，并防止重复启动。<br>
+13.【新增】全新"性能模式"开关（设置 → 显示）：低配电脑一键开启，立竿见影地提升流畅度。<br>
+14.【优化】性能模式下自动关闭背景粒子特效，降低显卡与 CPU 占用。<br>
+15.【优化】性能模式下自动关闭卡片 3D 鼠标跟随倾斜效果，减少渲染负担。<br>
+16.【优化】性能模式下自动跳过逐元素入场动画与窗口循环光晕，界面切换干脆利落。<br>
+17.【优化】性能模式切换即时生效，无需重启平台。<br>
+18.【优化】提前预渲染：登录后平台会在后台空闲时预热常用窗口（服务器管理、快速匹配、游戏中心等），首次打开不再卡顿。<br>
+19.【优化】WebView2 运行环境全平台复用，只初始化一次，多个窗口打开更快、更省内存。<br>
+20.【优化】设置读取加入内存缓存，减少重复读写磁盘，界面响应更快。<br>
+21.【优化】系统资源监控改用更轻量的托管算法，移除高开销的性能计数器，后台占用更低。<br>
+22.【优化】系统状态刷新频率由 3 秒调整为 5 秒，窗口最小化时自动暂停刷新，游戏进程检测移至后台线程，绝不拖慢前台操作。<br>
+23.【优化】"服务器"入口移至左侧导航栏最顶部，高亮渐变 + "推荐"标识，一键直达服务器列表，找服务器再也不用翻菜单。<br>
+24.【优化】导航栏分组按操作习惯重新梳理，常用功能更靠前。<br>
+25.【修复】修复了首页页脚因负边距导致的布局错位问题，页面更整齐。<br>
+26.【修复】修复了切换语言后部分导航文字无法再次翻译的问题。<br>
+27.【优化】广播与通知事件在窗口关闭时正确退订，避免重复登录后重复弹窗与内存泄漏。<br>
+28.【优化】更新系统公告与版本信息展示。<br>
+29.【调整】客户端版本号升级至 V2.3.0。<br>
+30.【新增】新增「访问认证」功能：SakuraFrp 隧道开启访问密码后，只需在平台内填入隧道地址与密码，客户端即可自动完成认证，从此告别每次开浏览器手动认证！<br>
+31.【新增】支持 TOTP 两步验证：可填写 6 位动态码，或直接填 Base32 密钥由客户端自动算码；密码与密钥仅加密保存在玩家本机，绝不明文外泄。<br>
+32.【优化】启动游戏前可自动完成隧道认证（可在「访问认证」窗口关闭此行为）：无需手动操作，认证失败也只提示、不影响启动，稳妥又省心。<br>
+33.【优化】认证设置支持"记住密码""记住我(persist_auth)"，并内置官方教程入口与 frpc 版本要求说明（密码认证需 ≥ v0.35.1-sakura-1，TOTP 需 ≥ v0.42.0-sakura-3）。<br>
+34.【修复】修复了发刀插件存在的一处严重安全漏洞：此前个别玩家可通过高频触发 .d 指令对服务器发起拒绝服务攻击，导致全体玩家卡顿、极端情况下服务器崩溃，现已彻底修复并完成加固！<br>
+35.【优化】发刀系统全面重构：每名玩家每回合仅可发刀一次，且对每回合发刀总量进行限额，实体创建改为逐帧分摊执行，从根源上杜绝刷刀卡服！<br>
+36.【调整】现在，默认匕首不再自动发出，只有玩家携带的非默认刀具（蝴蝶刀、爪子刀、廓尔喀刀等）才会自动发到全体玩家脚下（双方阵营都发，刀主自己也有）！<br>
+37.【修复】修复了发刀插件在特定场景下可能引发的服务器崩溃问题，并修复了发刀提示重复弹出的问题。<br>
+38.【优化】发刀复制品将保留原刀的刀型与皮肤，显示效果与玩家自己丢出的刀一致！<br>
+39.【优化】同步升级核心插件 CounterStrikeSharp 至最新版本 V1.0.368，提升整体兼容性与稳定性。<br>
+40.【修复】同步更新 CS2 服务器游戏文件，以适配最新版本。<br>
+41.【优化】部分文字的内容适配进行了精细化调整。<br>
+42.【优化】删除了不必要存在的代码，调整了部分程序日志的逻辑。
+      </div></div>
+
+      <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.06.29</span><span class="cl-v">V2.2.0</span><span class="cl-t" style="background:var(--primary-soft);color:var(--primary)">重大</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【背水对战平台 v2.2.0】内嵌反作弊 + 毛玻璃 UI</b><br><br>
+<b>反作弊系统（全新内嵌式）</b><br>
+· 启动 CS2 前自动执行 6 项环境检测（调试器/虚拟机/虚拟化/PCIe/运行时间/多屏）<br>
+· 检测窗口实时滚动进度，不通过则弹出定制拒绝窗口<br>
+· 4 项阻断 + 2 项提示上报<br>
+· 拒绝后可联系客服 → 人脸核身 → 上门穿机检查<br><br>
+<b>界面大更新</b><br>
+· Mineradio 风格毛玻璃效果全局集成<br>
+· 翠绿深色主题，告别纯黑背景<br>
+· 所有操作 Toast 通知提示<br>
+· 全局按钮统一尺寸<br><br>
+<b>实时同步</b><br>
+· 房间列表实时同步（SignalR + 版本号增量）<br>
+· 好友在线状态实时推送<br>
+· 管理员广播系统（Redis + 一键加服）<br><br>
+<b>其他</b><br>
+· 服务端 RoomSyncService + Redis Backplane<br>
+· 8 项后端单元测试<br>
+· 修复反作弊误报<br>
+· 支持离线模式<br><br>
+</div></div>
+      <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.05.29</span><span class="cl-v">V1.0.370</span><span class="cl-t" style="background:var(--primary-soft);color:var(--primary)">重大</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【背水平台】1v1 单挑插件 - 玩家说明书</b><br><br>
+<b>一、怎么开始一把单挑？</b><br>
+第1步：设置比赛顺序（谁先打什么枪）<br>
+在聊天框里输入，例如：<br>
+<code>5 rifle 3 pistol 2 sniper</code><br>
+意思就是：先打5局步枪→再打3局手枪→最后打2局狙击<br>
+系统会自动把双数改成单数（比如你输4局，它会变成5局），不用担心。<br><br>
+第2步：选择模式（随机枪 or 固定枪）<br>
+输入 <code>random</code> → 每局从当前类别里随机抽一把枪（双方一样）<br>
+输入 <code>fixed</code> → 每局用固定的枪（比如步枪固定用AK）<br><br>
+第3步：开始打！<br>
+聊天框输入：<code>.1v1</code><br>
+系统会自动匹配你和另一个活着的玩家，开始单挑。<br><br>
+第4步：不想打了？<br>
+输入：<code>.stop1v1</code><br><br>
+<b>二、固定模式下怎么换枪？</b><br>
+如果你用的是 fixed 模式，可以自己选用什么枪。<br><br>
+方法1：用 .tz 命令（全局设置）<br>
+<code>.tz 手枪 3</code><br>
+意思就是：以后手枪局都用第3把枪（沙漠之鹰）<br>
+可选类别：步枪、手枪、狙击<br>
+数字对应：<br>
+手枪：1=格洛克，2=USP，3=沙漠之鹰，4=P250，5=Tec-9，6=FN57<br>
+步枪：1=AK，2=M4A1，3=M4A1消音，4=加利尔，5=法玛斯<br>
+狙击：1=AWP，2=鸟狙，3=连狙G3，4=连狙SCAR<br><br>
+方法2：对局中直接按数字（临时换枪）<br>
+打的过程中，直接在聊天框输入数字，比如 <code>3</code>，就会把当前阶段的武器换成对应的那把。<br>
+这个方法只在固定模式（fixed）下生效，随机模式（random）无效。<br><br>
+<b>三、比赛规则（不用记，系统自动管）</b><br>
+回合数：自动变成奇数（公平）<br>
+护甲：步枪/狙击局→头盔+护甲；手枪局→只有护甲（没头盔）<br>
+比分显示：屏幕中央会弹出来，5秒后自动消失<br>
+Demo录像：自动录制，文件名带时间和双方名字<br>
+换边：打完一局后，双方自动交换CT/T阵营<br><br>
+<b>四、屏幕中间那个框是干嘛的？</b><br>
+每次得分、换阶段、或者新回合开始，屏幕中间会显示5秒钟：<br>
+当前阶段：步枪局 [2/5] 比分 1:0<br>
+下回合武器：ak47<br>
+模式：固定 对手：张三<br>
+5秒后自动消失，不挡视野。<br><br>
+<b>五、常见问题（Q&A）</b><br>
+Q：我输入了 .1v1 没反应？<br>
+A：先设置顺序（第1步），而且场上至少要有2个活着的玩家。<br><br>
+Q：我不想和别人打，只想观战？<br>
+A：开始单挑后系统会自动把你挪到观众席，打完再放你出来。<br><br>
+Q：C4还在吗？<br>
+A：在，不会主动删你的C4。<br><br>
+Q：打完了怎么再开一局？<br>
+A：重新输入 .1v1 就行，会自动换边。<br><br>
+Q：我是房主/管理员，怎么强制结束？<br>
+A：输入 .stop1v1<br><br>
+<b>六、命令速查表</b><br>
+设置5局步枪、3局手枪、2局狙击：<code>5 rifle 3 pistol 2 sniper</code><br>
+切换随机枪模式：<code>random</code><br>
+切换固定枪模式：<code>fixed</code><br>
+开始单挑：<code>.1v1</code><br>
+停止单挑：<code>.stop1v1</code><br>
+设置手枪固定用第3把枪：<code>.tz 手枪 3</code><br>
+对局中临时换枪（固定模式）：直接输入数字，如 <code>3</code><br><br>
+所有命令都在聊天框里输入，不要加斜杠，直接打字就行。祝您玩得开心，一枪一个小朋友！
+      </div></div>
+      <div class="cl-i rv rv-d2"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.03.27</span><span class="cl-v">V1.0.360</span><span class="cl-t" style="background:#EEF3FF;color:#3366CC">反作弊</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>新版本发布：反作弊心跳系统上线</b><br><br>
+各位玩家，大家好！我们刚刚发布了背水平台预览版，这次更新的重点是反作弊心跳功能，旨在为大家创造一个更公平、更安心的游戏环境。<br><br>
+<b>什么是"反作弊心跳"？</b><br>
+简单说，当您通过我们的平台启动游戏后，平台会像您的心脏一样，持续地向游戏服务器发送"我还活着，我是安全的"信号。这个信号每隔几秒就跳一次，确保您的反作弊保护一直处于开启状态。<br><br>
+如果信号正常：服务器就知道您是"认证玩家"，可以正常游戏。<br>
+如果信号中断（比如您关闭了平台，或者电脑里检测到可疑程序）：服务器会认为您可能失去了反作弊保护，就会暂时将您请出对局，保护其他玩家的游戏体验。<br>
+但就目前而言，对于个人对局，我们通常关闭强制心跳认证，在正式比赛时会强制启用心跳认证功能。<br><br>
+<b>服务器也做好了准备</b><br>
+我们同时在服务器端安装了适配插件，它会自动识别平台发来的心跳信号。这意味着：<br>
+使用平台登录的玩家：自动获得通行证，畅快游戏。<br>
+尝试绕开平台直接启动游戏：服务器会拒绝连接，或者将您踢出。<br>
+这样一来，大家就不用担心有人悄悄作弊啦。<br><br>
+<b>如何体验？</b><br>
+本次预览版主要面向内部测试用户，您可以通过邀请链接或房间号参与体验。使用方法非常简单：<br>
+1. 登录平台：启动背水平台，选择您的 Steam 账号登录。<br>
+2. 进入游戏：点击"浏览房间"或在"服务器管理"中输入邀请方提供的地址，即可加入。<br>
+3. 放心游玩：平台会在后台自动保护您的游戏过程。<br><br>
+<b>后续计划</b><br>
+预览版只是第一步，我们会继续优化反作弊系统，增加更多实用功能。如果您在使用中遇到任何问题，或者有好的建议，欢迎随时联系我们反馈。<br>
+感谢您的支持，让我们一起打造更干净的游戏世界！</div></div>
+      <div class="cl-i rv rv-d4"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.02.25</span><span class="cl-v">V1.0.330</span><span class="cl-t" style="background:var(--accent-soft);color:var(--accent)">会员</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>会员系统底层架构升级</b><br><br>
+各位玩家好！为了提供更具尊荣感的服务器体验，平台对会员系统进行了底层架构升级。<br><br>
+<b>核心更新内容</b><br><br>
+<b>1. 计分板（Tab键）标签全员可见</b><br>
+视觉增强：现在，所有的会员玩家在计分板上的名字前，将永久挂载专属战队标签。<br>
+专属分类：标签严格分为四类：年VIP、VIP、年SVIP、SVIP。<br>
+实时同步：修复了之前版本中切换地图或回合开始时标签消失的 Bug。<br><br>
+<b>2. 数据架构升级</b><br>
+Steam64ID 绑定：系统现已完全切换至 Steam64ID 唯一识别码记录，即便您修改了 Steam 昵称，您的会员权限与消费记录也将稳如泰山。<br>
+排行数据精细化：每一笔通过卡密激活的消费都将精准计入贡献值，快去控制台输入 <code>ph</code> 查看你在全服的地位吧。<br><br>
+<b>3. 安全与防骚扰优化</b><br>
+激活冷却机制：为防止非法刷屏，激活指令 <code>jh</code> 现已加入 60秒 冷却机制。<br>
+每日尝试限制：每位玩家每日最多可尝试激活 50 次，有效保障服务器运行环境安全。<br><br>
+<b>玩家常用指令回顾</b><br>
+<code>jh [卡密]</code> — 激活您手中的会员卡密，示例：<code>jh KAMI-888888</code><br>
+<code>cx</code> — 随时查询您的身份与到期时间<br>
+<code>ph</code> — 查看全服消费贡献榜（前十名）<br><br>
+<b>小贴士</b><br>
+进服提醒：会员玩家进服时，系统将自动发送全服广播，并私聊提醒您剩余的会员天数，请留意左下角聊天栏。<br>
+卡密存放：请妥善保管您的卡密，切勿泄露给他人。<br><br>
+感谢大家一直以来对服务器的支持！我们会持续优化插件功能，祝大家游戏愉快！<br>
+—— 背水管理团队 2026年2月25日</div></div>
+      <div class="cl-i rv rv-d5"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.02.24</span><span class="cl-v">V1.0.328</span><span class="cl-a">▸</span></div><div class="cl-b">
+1. 核心指令提示优化：阵亡或回合结束时系统自动弹出操作提示，聊天框提示快捷指令：<code>.d</code> 发刀 | <code>.p</code> 暂停 | <code>.r</code> 举报。死亡提示仅限本人可见。<br><br>
+2. C4倒计时逻辑重构：15秒以前通过左下角聊天框每10秒播报一次；15秒以后自动开启屏幕中心实时倒计时。去除了冗余的进度条和特效。<br><br>
+3. 同步更新CS2服务器游戏文件。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.02.20</span><span class="cl-v">V1.0.324</span><span class="cl-t" style="background:var(--primary-soft);color:var(--primary)">重写</span><span class="cl-a">▸</span></div><div class="cl-b">
+1. 重写发刀插件，修复了关于.map指令切换地图所出现的插件失效的问题。<br>
+2. 举报插件的视图优化得非常好，更加方便玩家的举报需求。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.02.08</span><span class="cl-v">V1.0.323</span><span class="cl-a">▸</span></div><div class="cl-b">
+1. 优化：.r 仅能使用举报功能，避免与其他插件冲突。<br>
+2. 优化：进入服务器仅会提示一次。<br>
+3. 重写了部分举报插件的代码。<br>
+4. 准备最低人数改为2人。<br>
+5. 准备使用指令改为 .zb</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.02.06</span><span class="cl-v">V1.0.322</span><span class="cl-a">▸</span></div><div class="cl-b">
+1. 修复了进入服务器提示词的显示问题。<br>
+2. 玩家可以 .r 举报了！<br>
+3. .r 举报菜单优化。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.02.05</span><span class="cl-v">V1.0.320</span><span class="cl-t" style="background:var(--primary-soft);color:var(--primary)">重写</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>发刀代码重写</b><br><br>
+平台现已重写300行发刀代码，现在更加优秀。<br>
+<b>不能使用的情况：</b><br>
+你手上没有刀<br>
+正在冷却中（10秒冷却）<br>
+队友全部阵亡<br><br>
+<b>工作原理</b><br>
+简单三步：<br>
+1. 你使用命令分享刀具<br>
+2. 系统复制你当前的刀具型号<br>
+3. 所有活着的队友获得相同的刀具<br>
+注意：不会拿走你的刀，只是复制给队友。<br><br>
+<b>新增玩家状态通告</b><br>
+为了让大家更好地了解队友的在线状态，我们添加了玩家状态通知功能。<br><br>
+当你成功加入服务器，你会看到：欢迎消息。<br>
+离开游戏时：当任何玩家离开游戏，所有在线玩家都会看到离开提示及游戏时长。<br>
+超过6分钟未进行连接，将被记录服务器中，后续会受到惩罚。<br><br>
+<b>常见问题</b><br>
+Q：我只是去接个电话，会被记录吗？<br>
+A：只要在6分钟内回来就不会。<br><br>
+Q：这个记录会影响我的账号吗？<br>
+A：正常游戏的玩家完全不用担心，只有恶意行为才会被处理。<br><br>
+Q：可以看到谁加入了游戏吗？<br>
+A：目前只通知离开，加入时只有自己会收到欢迎消息。<br><br>
+Q：游戏时长怎么计算的？<br>
+A：从你完全连接成功开始，到断开连接为止。<br><br>
+<b>其他调整</b><br>
+优化：平台开始等待时的英文提示词改为中文版本。<br>
+调整：开始比赛条件由原来的10人临时调整为2人。<br>
+优化：比赛结束时左下角提示更简洁易懂。<br>
+修改：技能模式开放两个端口用于切换使用。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.01.29</span><span class="cl-v">V1.0.310</span><span class="cl-a">▸</span></div><div class="cl-b">
+1. 修复：玩家可以在服务器中进行跳舞、发表情包了！<br>
+2. 新增娱乐模式！随机技能，玩家可以随机技能了！（竞技模式下关闭）<br>
+3. 同步更新CS2服务器游戏文件。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.01.23</span><span class="cl-v">V1.0.300</span><span class="cl-t" style="background:rgba(217,45,74,0.1);color:var(--danger)">里程碑</span><span class="cl-a">▸</span></div><div class="cl-b">
+1.【修复】同步更新CS2服务器游戏文件，以适配最新版本<br>
+2.【修复】修复核心插件的API接口，修复CSS核心插件的API<br>
+3.【新增】现在，玩家们可以在服务器中进行跳舞、发表情包了！快来试试看！（正在修复）<br>
+4.【新增】现在，玩家们可以看到C4还有多少秒<br>
+5.【新增】新增大连节点，现在玩家们可以使用大连节点进行连接服务器，延迟更低<br>
+6.【优化】启动器进行了外观层面的优化<br>
+7.【优化】服务器底层核心调度进行了调整<br>
+8.【反作弊】同步VAC反作弊的官方文件<br>
+9.【反作弊】对已知AI类外挂进行迭代分析，扩大了对各类AI外挂的检测范围，同步细化当前检测指标深度、增加检测指标内容<br>
+10.【线下真实】现在，平台实行一人一号尽可能匹配互相认识的人，冰心查过后确认开挂，线下真实<br>
+11.【调整】现在，.d 发刀，将直接发到玩家脚下</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.01.18</span><span class="cl-v">V1.0.283</span><span class="cl-a">▸</span></div><div class="cl-b">
+1. 修复了比赛开始的队伍展示动画。<br>
+2. 同步了CS2的官方版本文件。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.12.23</span><span class="cl-v">V1.0.282</span><span class="cl-a">▸</span></div><div class="cl-b">修复了一些那该死的拼写错误</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.11.07</span><span class="cl-v">V1.0.280</span><span class="cl-a">▸</span></div><div class="cl-b">
+同步更新CS2服务器游戏文件。修复核心插件API接口。备份服务器文件。<br>
+2025年11月26日更新CS服务端文件。2025年12月9日更新CS服务端文件。2025年12月13日开服成功，插件API已修复。2025年12月19日更新CS服务端文件并完成适配。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.10.02</span><span class="cl-v">V1.0.272</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.09.26</span><span class="cl-v">V1.0.271</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.09.18</span><span class="cl-v">V1.0.270</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.09.07</span><span class="cl-v">V1.0.269</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.08.27</span><span class="cl-v">V1.0.268</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.08.19</span><span class="cl-v">V1.0.267</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.08.15</span><span class="cl-v">V1.0.266</span><span class="cl-a">▸</span></div><div class="cl-b">新增1v1专用cfg。调整比赛小比分间隔时间。修复服务器。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.08.15</span><span class="cl-v">V1.0.265</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件。<code>rcon exec 9</code> 指令新增双方自动购买AK47、头甲。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.08.04</span><span class="cl-v">V1.0.264</span><span class="cl-a">▸</span></div><div class="cl-b">现阶段平台已恢复所有功能。修复核心插件的API接口。备份服务器文件。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.08.03</span><span class="cl-v">V1.0.263</span><span class="cl-a">▸</span></div><div class="cl-b">平台已恢复部分功能，其他模式正在努力适应中。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.08.01</span><span class="cl-v">V1.0.262</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件。新增背水对战平台自研一键进服器正式上架。优化反作弊程序的执行逻辑。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.07.29</span><span class="cl-v">V1.0.260</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件。由于CS更新，背水对战平台正在紧急更新适配中。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.07.16</span><span class="cl-v">V1.0.259</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.07.12</span><span class="cl-v">V1.0.258</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件，以适配最新版本</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.06.19</span><span class="cl-v">V1.0.257</span><span class="cl-a">▸</span></div><div class="cl-b">
+修复CS2开始对战时左下角显示不正确的问题。修复CS2的部分平台呈现问题。修复练习模式中的诱饵飞行时间。添加命令用于在刀局后选择队伍 <code>.ct</code> <code>.t</code>。Dread Hunger增加初始背包格数、开局沉默、狼率平衡和调整。优化整体服务器性能调度逻辑。优化CS2平台整体美观度。备份重要文件。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.06.06</span><span class="cl-v">V1.0.255</span><span class="cl-a">▸</span></div><div class="cl-b">优化了中心广告的触发逻辑，使竞技更加纯粹。调整了比赛ID的记录方式，玩家们不会看到比赛ID了。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.06.06</span><span class="cl-v">V1.0.254</span><span class="cl-a">▸</span></div><div class="cl-b">新增Dread Hunger服务器。Dread Hunger服务端插件大量部署。Dread Hunger服务端已完成反作弊研发。优化了网页排版。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.05.30</span><span class="cl-v">V1.0.252</span><span class="cl-a">▸</span></div><div class="cl-b">调整了服务器调度逻辑。新增C4倒计时。同步更新CS2服务器游戏文件。新增欢迎提示。新增广告机（仅平台宣传内容）。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.05.23</span><span class="cl-v">V1.0.249</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件。调整了反作弊提示词。更新了网页排版。更新了赞助榜。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.05.21</span><span class="cl-v">V1.0.248</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件。调整热身模式的语音通话，开麦将会双方互通。调整热身模式的刀、枪、其他物品无法丢出的问题。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.05.16</span><span class="cl-v">V1.0.247</span><span class="cl-a">▸</span></div><div class="cl-b">优化服务器整体CPU核心亲核性及调度逻辑，性能大幅度提升。优化我的世界服务器设置文件。我的世界新增2025愚人节服务端。备份服务器重要文件。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.05.16</span><span class="cl-v">V1.0.246</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件（于当天下午5点左右完成适配）</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.05.08</span><span class="cl-v">V1.0.245</span><span class="cl-a">▸</span></div><div class="cl-b">同步更新CS2服务器游戏文件。优化了反作弊逻辑，多数为赛后封禁。优化了网页排版。调整了我的世界反作弊的封禁条件。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.05.02</span><span class="cl-v">V1.0.239</span><span class="cl-a">▸</span></div><div class="cl-b">CS2调整了友军伤害和发刀逻辑。BAC3.0反作弊软件上架。我的世界新增暮色森林新版整合包。CS2优化了服务器性能。非正式比赛（1v1等）所使用的道具默认在投掷后不会减少。网站外观内容进行了大面积的优化和修改。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.04.15</span><span class="cl-v">V1.0.231</span><span class="cl-a">▸</span></div><div class="cl-b">加入我们。修复了一些网站内容的问题。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.04.15</span><span class="cl-v">V1.0.230</span><span class="cl-a">▸</span></div><div class="cl-b">更新并修复发刀插件。修复对局不自动判定胜利方的问题。修复tab比分扳中间不显示对局数的问题。新增了一条比赛开始的提示文字。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.04.06</span><span class="cl-v">V1.0.229</span><span class="cl-a">▸</span></div><div class="cl-b">更新适配插件至官网最新版。由于主要核心插件的API接口发生了更新，正在全力研制新的发刀插件。优化了比赛开始的提示文字。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.04.05</span><span class="cl-v">V1.0.130</span><span class="cl-a">▸</span></div><div class="cl-b">新增服务器提示语，此次新增不会损耗服务器性能。修复当13比分时服务器不自动判定胜利方的问题。新增比赛开始的提示文字。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.04.04</span><span class="cl-v">V1.0.100</span><span class="cl-a">▸</span></div><div class="cl-b">删除了损耗性能的服务器欢迎提示语，以提升整体性能表现。举报功能(.report)将没有对话框，仅作后台记录。玩家输入!drop就可以发出5把一样的刀。更新服务器游戏版本号。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.03.15</span><span class="cl-v">V1.0.86</span><span class="cl-t" style="background:rgba(217,45,74,0.1);color:var(--danger)">里程碑</span><span class="cl-a">▸</span></div><div class="cl-b">新增服务器欢迎提示语。新增服务器举报功能(.report)。服务器正式接入VAC3.0和自研BAC3.0。反作弊正常部署不会影响用户帧率。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.02.26</span><span class="cl-v">V1.0.75</span><span class="cl-a">▸</span></div><div class="cl-b">新增自动demo录制，每一场demo都可保存。新增自动化demo下载，用户可依据网盘链接自助获取demo文件。调整了娱乐模式中服务器的调度策略，修复了部分场景下在服务器中被异常踢出的问题。</div></div>
+      <div class="cl-i"><div class="cl-h" onclick="t(this)"><span class="cl-d">2025.02.25</span><span class="cl-v">V1.0.3</span><span class="cl-a">▸</span></div><div class="cl-b">修复投票问题，投票现已禁用。优化服务器性能。优化玩家链接速度。优化服务器游戏库逻辑。</div></div>
+    </div>
+  </div>
+</div>
+
+	<!-- ===== 命令 ===== -->
+	<div class="page" id="p-cmds">
+	  <div class="sec">
+	    <div class="sec-hd rv"><h2>命令速查</h2><p>背水平台 · CS2 与 我的世界 玩家指令大全</p></div>
+
+	    <div class="cm-hd rv rv-d1">CS2 服务器<small>背水平台 CS2 · 玩家指令</small></div>
+	    <div class="tbl-wrap rv rv-d1">
+	      <table>
+	        <thead><tr><th>指令</th><th width="60%">说明</th><th>示例</th></tr></thead>
+	        <tbody>
+	          <tr><td>.1v1</td><td>发起单挑</td><td>.1v1</td></tr>
+	          <tr><td>.stop1v1</td><td>停止单挑</td><td>.stop1v1</td></tr>
+	          <tr><td>.d</td><td>发刀给队友</td><td>.d</td></tr>
+	          <tr><td>.p</td><td>暂停比赛</td><td>.p</td></tr>
+	          <tr><td>.r</td><td>举报玩家</td><td>.r</td></tr>
+	          <tr><td>.zb</td><td>准备就绪</td><td>.zb</td></tr>
+	          <tr><td>.ct / .t</td><td>选择阵营</td><td>.ct</td></tr>
+	          <tr><td>random / fixed</td><td>单挑模式切换</td><td>random</td></tr>
+	          <tr><td>.tz 手枪 3</td><td>固定模式设置武器</td><td>.tz 步枪 2</td></tr>
+	          <tr><td>5 rifle 3 pistol ..</td><td>设置单挑顺序</td><td>5 rifle 3 pistol 2 sniper</td></tr>
+	          <tr><td>jh [卡密]</td><td>激活会员卡密</td><td>jh KAMI-888888</td></tr>
+	          <tr><td>cx</td><td>查询会员信息</td><td>cx</td></tr>
+	          <tr><td>ph</td><td>全服贡献榜</td><td>ph</td></tr>
+	          <tr><td>!drop</td><td>发出5把一样的刀</td><td>!drop</td></tr>
+	          <tr><td>.report</td><td>举报（后台记录）</td><td>.report</td></tr>
+	        </tbody>
+	      </table>
+	    </div>
+
+	    <div class="cm-hd mc rv" style="margin-top:44px">我的世界 · Minecraft<small>背水平台 MC 服务器 · 玩家指令</small></div>
+	    <div class="tbl-wrap rv rv-d2">
+	      <table>
+	        <thead><tr><th>指令</th><th width="60%">说明</th><th>示例</th></tr></thead>
+	        <tbody>
+	          <tr><td>/register 密码 密码</td><td>首次进服注册账号</td><td>/register 你的密码 你的密码</td></tr>
+	          <tr><td>/login 密码</td><td>登录账号（每次进服都要）</td><td>/login 你的密码</td></tr>
+	          <tr><td>/changepassword 旧 新</td><td>修改密码</td><td>/changepassword 旧密码 新密码</td></tr>
+	          <tr><td>/spawn</td><td>回到出生点（迷路就用它）</td><td>/spawn</td></tr>
+	          <tr><td>/tpa 玩家</td><td>请求传送到对方</td><td>/tpa Steve</td></tr>
+	          <tr><td>/tpahere 玩家</td><td>请求对方传送到你这里</td><td>/tpahere Steve</td></tr>
+	          <tr><td>/tpaccept / tpdeny</td><td>接受 / 拒绝传送请求</td><td>/tpaccept</td></tr>
+	          <tr><td>/sethome</td><td>把当前所在位置设为家</td><td>/sethome</td></tr>
+	          <tr><td>/home</td><td>回到自己的家</td><td>/home</td></tr>
+	          <tr><td>/back</td><td>回到上次传送前的位置</td><td>/back</td></tr>
+	          <tr><td>/warp 名称</td><td>传送到公共传送点</td><td>/warp 主城</td></tr>
+	          <tr><td>/tpr</td><td>随机传送（跑图找新地形）</td><td>/tpr</td></tr>
+	          <tr><td>/top / bottom / jump</td><td>到最高点 / 最低点 / 跳跃落点</td><td>/top</td></tr>
+	          <tr><td>/msg 玩家 内容</td><td>发送私信</td><td>/msg Steve 你好</td></tr>
+	          <tr><td>/r 内容</td><td>快速回复上一条私信</td><td>/r 在的</td></tr>
+	          <tr><td>/afk</td><td>标记暂离</td><td>/afk</td></tr>
+	          <tr><td>/ping</td><td>查看自己的延迟</td><td>/ping</td></tr>
+	          <tr><td>/list</td><td>查看在线玩家</td><td>/list</td></tr>
+	          <tr><td>/help</td><td>查看你能用的全部命令</td><td>/help</td></tr>
+	        </tbody>
+	      </table>
+	    </div>
+	    <div class="sec-hd rv" style="margin-top:44px"><h2>FAQ · 常见问题</h2></div>
+	    <div class="block rv rv-d1"><strong>Q：输入 .1v1 没反应？</strong><br>A：先设置顺序，且至少2个活着的玩家。</div>
+	    <div class="block rv rv-d2"><strong>Q：C4还在吗？</strong><br>A：在，不会删你的C4。</div>
+	    <div class="block rv rv-d3"><strong>Q：打完了怎么再开一局？</strong><br>A：重新输入 .1v1。</div>
+	    <div class="block rv rv-d4"><strong>Q：房主怎么强制结束？</strong><br>A：输入 .stop1v1</div>
+	    <div class="block rv rv-d5"><strong>Q：离开太久会被记录吗？</strong><br>A：超过6分钟未连接会被记录。</div>
+	  </div>
+	</div>
+
+<!-- ===== 赞助 ===== -->
+<div class="page" id="p-sp">
+  <div class="sec">
+    <div class="sec-hd rv"><h2>赞助</h2><p>服务器运营依赖社区支持</p></div>
+    <div class="sps">
+      <a class="sp gd rv rv-d1" href="https://hsfaka.cn/shop/BSP" target="_blank">CS2赞助链接</a>
+      <a class="sp gd rv rv-d2" href="https://afdian.com/a/Bade-Gusi" target="_blank">赞助链接</a>
+      <a class="sp rv rv-d3" href="https://hsfaka.cn/shop/BSP" target="_blank">赞助榜</a>
+      <a class="sp rv rv-d4" href="#" onclick="sw('cl')">更新日志</a>
+      <a class="sp rv rv-d5" href="#">延迟测试</a>
+    </div>
+    <div class="block rv" style="text-align:center">
+      QQ：<strong style="color:var(--primary);font-size:17px;font-family:var(--font-mono)">2994938720</strong><br>
+      <span style="font-size:13px;color:var(--text3)">服务器管理 · 购买定制</span>
+    </div>
+
+    <!-- ===== 赞助榜 ===== -->
+    <div class="sec-hd rv" style="margin-top:44px"><h2>赞助榜</h2><p>背水工作室全平台赞助大榜 · 费用公示</p></div>
+
+    <div class="block rv rv-d1" style="font-size:12px;color:var(--text3);text-align:center">
+      数据截止 2025年5月23日 · 截至目前，我平台共计收到
+      <strong style="color:var(--primary);font-size:16px;font-family:var(--font-mono)"><span class="ct" data-to="20">0</span></strong> 元
+    </div>
+
+    <div class="tbl-wrap rv rv-d2">
+      <table>
+        <thead>
+          <tr><th>排名</th><th>账号姓名</th><th>赞助总金额</th><th>愿望</th><th>平台是否完成</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Azeri</td><td>10 元</td><td>屏幕中心广告</td><td style="color:var(--primary)">已完成</td></tr>
+          <tr><td>2</td><td>龙井茶</td><td>10 元</td><td>无</td><td style="color:var(--text3)">无</td></tr>
+          <tr><td>3</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td></tr>
+          <tr><td>4</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td></tr>
+          <tr><td>5</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td><td style="color:var(--text3)">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="block rv rv-d3" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div>
+        <strong style="color:var(--text);font-size:14px">参与方式公示</strong>
+        <p style="margin:6px 0 8px;font-size:12px;color:var(--text3);line-height:1.6">用户使用以下方式的，即可累计参与到公示名单上，全时间段可查订单皆可。</p>
+        <ul class="lst">
+          <li>直接赞助的</li>
+          <li>购买相关服务产生费用的</li>
+          <li>购买相关产品产生费用的</li>
+          <li>充值产生费用的</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="color:var(--text);font-size:14px">赞助款用途</strong>
+        <p style="margin:6px 0 8px;font-size:12px;color:var(--text3);line-height:1.6">收到赞助后如何支配使用</p>
+        <ul class="lst">
+          <li>交电费</li>
+          <li>IPV4地址续费</li>
+          <li>服务器配置升级</li>
+          <li>服务器反作弊</li>
+          <li>游戏相关插件开发</li>
+          <li>买盒饭吃</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Demo ===== -->
+<div class="page" id="p-demo">
+  <div class="sec">
+    <div class="sec-hd rv"><h2>Demo 回放</h2><p>全比赛demo下载</p></div>
+
+    <div class="block rv rv-d1">
+      <strong>下载方式</strong><br>
+      <a href="https://pan.quark.cn/s/dcdb0dfa4b89" target="_blank">【夸克网盘实时更新，标准速度】</a><br>
+      （截至2025年11月26日23:21前的demo现已完成上传供大家下载）<br>
+      <a href="https://www.123912.com/s/VrDpjv-QvGfd" target="_blank" style="color:var(--accent)" data-bsp-loading="700">【123云盘管理员手动更新，不限速下载】</a><br>
+      <span style="font-size:12px;color:var(--text3)">（一般情况不更新，除非有重大赛事下载需求才会更新的）</span>
+    </div>
+
+    <div class="block rv rv-d2">
+      <strong>如何播放demo进行观看？</strong>
+      <div class="steps">
+        <div class="st"><div class="n">1</div><h4>下载demo</h4><p>下载链接的demo文件，无需解压。</p></div>
+        <div class="st"><div class="n">2</div><h4>定位steam</h4><p>单击CS2界面向右看，选择管理→浏览本地文件。</p></div>
+        <div class="st"><div class="n">3</div><h4>放入csgo</h4><p>打开game→csgo文件夹，放入demo文件。</p></div>
+        <div class="st"><div class="n">4</div><h4>控制台播放</h4><p>输入 <code style="color:var(--primary);font-family:var(--font-mono);background:var(--bg-alt);padding:1px 6px;border-radius:4px">playdemo </code> 选择文件。</p></div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-top:10px">文件路径：G:\steam\steamapps\common\Counter-Strike Global Offensive\game\csgo</div>
+    </div>
+
+    <div class="block rv rv-d3">
+      <strong>如何开启demo语音？</strong><br>
+      在Demo播放过程中，按 ~ 呼出控制台，输入以下命令：<br>
+      <code style="color:var(--primary);font-family:var(--font-mono);background:var(--bg-alt);padding:1px 6px;border-radius:4px">voice_enable 1</code>：启用所有语音频道（默认可能为0，即关闭）<br>
+      <code style="color:var(--accent);font-family:var(--font-mono);background:var(--bg-alt);padding:1px 6px;border-radius:4px">demo_timescale 1</code>：Demo播放速度
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+/* ========== Toast Notification ========== */
+let tt;
+function nt(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('sh');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('sh'),3000);
+}
+
+/* ========== Page switching with transitions ========== */
+function sw(id) {
+  const current = document.querySelector('.page.act');
+  const next = document.getElementById('p-' + id);
+  if (current === next) return;
+
+  current.classList.remove('act', 'enter');
+  current.classList.add('exit');
+  current.style.display = 'none';
+
+  next.style.display = 'block';
+  next.classList.remove('exit');
+  next.classList.add('act');
+  void next.offsetWidth;
+  next.classList.add('enter');
+
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('act'));
+  const ls = ['home','games','cmds','cl','sp','demo'];
+  const i = ls.indexOf(id);
+  if (i >= 0) document.querySelectorAll('.nav-links a')[i].classList.add('act');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ========== Accordion (Changelog) ========== */
+function t(h) {
+  const i = h.closest('.cl-i');
+  const op = i.classList.contains('op');
+  document.querySelectorAll('.cl-i.op').forEach(e => e.classList.remove('op'));
+  if (!op) i.classList.add('op');
+}
+
+/* ========== Copy IP ========== */
+function cp(el) {
+  const ip = el.textContent.trim();
+  navigator.clipboard.writeText(ip).then(() => {
+    const o = el.textContent;
+    el.textContent = '已复制';
+    el.style.color = 'var(--primary)';
+    setTimeout(() => {
+      el.textContent = o;
+      el.style.color = '';
+    }, 900);
+  });
+}
+
+/* ========== Scroll Reveal + Counter ========== */
+function animateCounter(el) {
+  const target = parseInt(el.getAttribute('data-to'), 10);
+  if (isNaN(target) || target <= 0) return;
+  const duration = 1200;
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(eased * target);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(tick);
+}
+
+const ro = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      if (entry.target.classList.contains('rv')) {
+        entry.target.querySelectorAll('.ct[data-to]').forEach(animateCounter);
+      }
+      ro.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.rv').forEach(el => ro.observe(el));
+  document.querySelectorAll('.he:not(.in)').forEach(el => el.classList.add('in'));
+  // Floating particles
+  (function(){
+    const c=document.getElementById('pts');if(!c)return;
+    for(let i=0;i<16;i++){
+      const p=document.createElement('div');p.className='pt';
+      const s=2+Math.random()*3;
+      p.style.cssText='left:'+(Math.random()*100)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(18+Math.random()*24)+'s;animation-delay:'+(Math.random()*20)+'s';
+      c.appendChild(p);
+    }
+  })();
+  // Back to top
+  window.addEventListener('scroll',()=>{document.getElementById('btt').classList.toggle('sh',window.scrollY>400)},{passive:true});
+  // Auto-open latest changelog
+  const fc=document.querySelector('.cl-i');if(fc)fc.classList.add('op');
+});
+</script>
+  <script src="bsp-anim.js" defer></script>
+  <script src="motion.js" defer></script>
+</body>
+</html>
