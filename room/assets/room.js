@@ -1358,6 +1358,10 @@
       '&address=' + encodeURIComponent(s.address || '') +
       '&name=' + encodeURIComponent(s.name || '');
     if (password) qs += '&password=' + encodeURIComponent(password);
+    // 直连 FRP 心跳地址（按玩家所选服务器）随协议一起带给本地客户端，不经过 Cloudflare 中转
+    var endpoints = state.acConfig && state.acConfig.heartbeatEndpoints;
+    var hb = endpoints && s.id && endpoints[s.id] ? String(endpoints[s.id]).trim() : '';
+    if (hb && /^[A-Za-z0-9.-]+:[0-9]{1,5}$/.test(hb)) qs += '&hb=' + encodeURIComponent(hb);
     var uri = 'bspac://join?' + qs;
 
     // 粗略判断本机是否装/拉起了反作弊：拉起外部程序时浏览器窗口通常会失焦；
@@ -1869,7 +1873,7 @@
     }
     if (els.acOnline) {
       els.acOnline.textContent = on === true
-        ? (state.acStats ? String(state.acStats.online) + ' 人' : '—')
+        ? (state.acStats ? String(state.acStats.online) + ' 人' : '由游戏服统计')
         : '—';
     }
     if (els.acDownload) {
