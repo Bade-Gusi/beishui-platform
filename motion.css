@@ -734,7 +734,7 @@
   animation: m-elastic-rebound .55s var(--m-ease-elastic);
 }
 
-.toast.is-error {
+.toasts .toast.is-error {
   animation:
     m-toast-in .3s var(--m-ease-spring) both,
     m-shake .48s var(--m-ease-out) .04s;
