@@ -28,7 +28,7 @@ const ALLOWED_ORIGINS = [
 
 const HEARTBEAT_TTL_SECONDS = 90;   // 客户端 15 秒一跳，90 秒内没心跳视为离线
 const MAX_CLOCK_SKEW_SECONDS = 120; // 允许的时间戳偏差
-const GATE_TOKEN_TTL_SECONDS = 30 * 24 * 3600; // 全站人机校验令牌有效期：30 天（一次验证，全站通行）
+const GATE_TOKEN_TTL_SECONDS = 6 * 3600; // 全站人机校验令牌有效期：6 小时
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';

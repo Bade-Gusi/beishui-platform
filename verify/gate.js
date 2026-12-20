@@ -1,9 +1,9 @@
 /* ============================================================
    背水官网 · 全站人机校验（一次验证，全站通行）
    - 通过 Cloudflare Turnstile + 服务端 /ac/verify 换取签名令牌
-   - 令牌保存在 localStorage（同源全站共享，默认 30 天有效），之后访问任何页面直接放行、不再请求验证接口
+   - 令牌保存在 localStorage（同源全站共享，有效期 6 小时），之后访问任何页面直接放行、不再请求验证接口
    - 验证通过前不加载页面正式资源（字体 / 图片 / 样式 / 脚本），最大程度节省流量
-   - Turnstile 不可用时降级为本地按住校验（发放 12 小时本地通行令牌）
+   - Turnstile 出错/超时自动重试；没有本地替代校验
    ============================================================ */
 (function () {
   'use strict';
@@ -18,15 +18,14 @@
   var gate = document.getElementById('humanGate');
   var assetsLoaded = false;
   var finished = false;
-  var fallbackShown = false;
   var widgetId = null;
   var turnstileRetries = 0;
 
-  // ---------- 令牌 ----------
+  // ---------- 令牌（只接受服务端签发的 payload.signature 格式） ----------
   function readToken() {
     try {
       var o = JSON.parse(localStorage.getItem(GATE_KEY) || 'null');
-      if (o && typeof o.token === 'string' && o.token && Number(o.exp) > 0 && (Date.now() / 1000) < (Number(o.exp) - 60)) return o;
+      if (o && typeof o.token === 'string' && o.token.indexOf('.') > 0 && Number(o.exp) > 0 && (Date.now() / 1000) < (Number(o.exp) - 60)) return o;
     } catch (e) { /* ignore */ }
     return null;
   }
@@ -64,11 +63,10 @@
     assetsLoaded = true;
 
     if (page === 'room') {
-      // 进服大厅
       addHeadLink('apple-touch-icon', 'assets/icon-192.png');
       addHeadLink('manifest', 'manifest.webmanifest');
       hydrateImages();
-      var roomCss = addHeadLink('stylesheet', 'assets/room.css');
+      addHeadLink('stylesheet', 'assets/room.css');
       addHeadLink('stylesheet', 'assets/motion.css');
       loadScript('data/servers.js', function () {
         loadScript('assets/motion.js', function () {
@@ -78,7 +76,6 @@
       return;
     }
 
-    // 官网页面（index.html / 经典版.html / 政务版.html）
     addHeadLink('preconnect', 'https://fonts.googleapis.com');
     addHeadLink('preconnect', 'https://fonts.gstatic.com', 'anonymous');
     addHeadLink('stylesheet', FONTS_URL);
@@ -119,42 +116,11 @@
   var descEl = document.getElementById('hgDesc');
   var statusEl = document.getElementById('hgStatus');
   var tsEl = document.getElementById('hgTurnstile');
-  var fallbackEl = document.getElementById('hgFallback');
-  var holdBtn = document.getElementById('hgHold');
-  var holdFill = holdBtn ? holdBtn.querySelector('.hg-hold-fill') : null;
-  var holdText = holdBtn ? holdBtn.querySelector('.hg-hold-text') : null;
 
   function setStatus(text, kind) {
     if (!statusEl) return;
     statusEl.textContent = text || '';
     statusEl.className = 'hg-status' + (kind ? ' is-' + kind : '');
-  }
-
-  function showFallback(reason) {
-    if (finished || fallbackShown) return;
-    fallbackShown = true;
-    if (tsEl) tsEl.style.display = 'none';
-    if (fallbackEl) fallbackEl.hidden = false;
-    if (descEl) descEl.textContent = '按住下方按钮 2 秒即可完成人机校验，通过后全站通行。';
-    setStatus(reason || '请按住下方按钮 2 秒完成校验', '');
-  }
-
-  // Turnstile 偶发错误/超时时自动重置重试，最多重试 2 次，仍失败才切换本地校验
-  function retryTurnstile(widget) {
-    if (finished || fallbackShown) return;
-    if (turnstileRetries >= 2) {
-      showFallback('请按住下方按钮 2 秒完成校验');
-      return;
-    }
-    turnstileRetries++;
-    setStatus('正在重新加载人机验证…', '');
-    setTimeout(function () {
-      if (finished || fallbackShown) return;
-      try {
-        if (window.turnstile && widget !== null && widget !== undefined) window.turnstile.reset(widget);
-        else initTurnstile();
-      } catch (e) { showFallback('请按住下方按钮 2 秒完成校验'); }
-    }, 1200);
   }
 
   function verifyToken(turnstileToken) {
@@ -180,12 +146,34 @@
         }
       })
       .catch(function () {
-        showFallback('请按住下方按钮 2 秒完成校验');
+        setStatus('校验服务暂不可达，请稍后重试或刷新页面', 'err');
       });
+  }
+
+  // Turnstile 偶发错误/超时时自动重置重试，最多自动重试 3 次
+  function retryTurnstile() {
+    if (finished) return;
+    if (turnstileRetries >= 3) {
+      setStatus('人机校验暂时不可用，请检查网络后刷新页面重试', 'err');
+      return;
+    }
+    turnstileRetries++;
+    setStatus('正在重新加载人机验证…', '');
+    setTimeout(function () {
+      if (finished) return;
+      try {
+        if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+        else initTurnstile();
+      } catch (e) { setStatus('人机校验暂时不可用，请刷新页面重试', 'err'); }
+    }, 1500);
   }
 
   function initTurnstile() {
     try {
+      if (!window.turnstile || typeof window.turnstile.render !== 'function') {
+        retryTurnstile();
+        return;
+      }
       widgetId = window.turnstile.render(tsEl, {
         sitekey: SITEKEY,
         action: 'hall_verify',
@@ -195,62 +183,37 @@
         'expired-callback': function () { setStatus('验证已过期，请重新完成验证', ''); },
         'error-callback': function (code) {
           try { console.warn('[背水人机校验] Turnstile error', code); } catch (e) { /* ignore */ }
-          retryTurnstile(widgetId);
+          retryTurnstile();
         },
         'timeout-callback': function () {
           try { console.warn('[背水人机校验] Turnstile timeout'); } catch (e) { /* ignore */ }
-          retryTurnstile(widgetId);
+          retryTurnstile();
         }
       });
-      setStatus('请完成上方人机验证（一次通过，全站免再验）', '');
+      setStatus('请完成上方人机验证（一次通过，全站 6 小时免再验）', '');
     } catch (e) {
-      showFallback();
+      retryTurnstile();
     }
   }
 
-  function waitTurnstile(tries) {
-    if (finished || fallbackShown) return;
+  var loadTries = 0;
+  function waitTurnstile() {
+    if (finished) return;
     if (window.turnstile && typeof window.turnstile.render === 'function') { initTurnstile(); return; }
-    if (tries > 40) { showFallback(); return; }
-    setTimeout(function () { waitTurnstile(tries + 1); }, 200);
+    if (loadTries > 60) { setStatus('人机校验组件加载失败，请检查网络后刷新页面重试', 'err'); return; }
+    loadTries++;
+    setTimeout(waitTurnstile, 200);
   }
 
   function loadTurnstile() {
+    setStatus('正在加载人机验证…', '');
     var s = document.createElement('script');
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     s.async = true;
     s.defer = true;
-    s.onload = function () { waitTurnstile(0); };
-    s.onerror = function () { showFallback('请按住下方按钮 2 秒完成校验'); };
+    s.onload = function () { waitTurnstile(); };
+    s.onerror = function () { setStatus('人机校验组件加载失败，请检查网络后刷新页面重试', 'err'); };
     document.head.appendChild(s);
-    setTimeout(function () { if (!finished && !fallbackShown && !window.turnstile) showFallback('请按住下方按钮 2 秒完成校验'); }, 8000);
-  }
-
-  // 本地降级校验：按住 2 秒，发放 12 小时本地通行令牌
-  if (holdBtn) {
-    var holdTimer = null;
-    var startHold = function (ev) {
-      if (finished || !fallbackShown) return;
-      if (ev && ev.cancelable) ev.preventDefault();
-      holdBtn.classList.add('is-holding');
-      holdTimer = setTimeout(function () {
-        holdBtn.classList.remove('is-holding');
-        if (holdText) holdText.textContent = '校验通过';
-        saveToken('local-fallback', Math.floor(Date.now() / 1000) + 12 * 3600);
-        setStatus('校验通过，正在进入…', 'ok');
-        finished = true;
-        proceed();
-      }, 2000);
-    };
-    var cancelHold = function () {
-      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-      if (!finished) holdBtn.classList.remove('is-holding');
-    };
-    holdBtn.addEventListener('pointerdown', startHold);
-    holdBtn.addEventListener('pointerup', cancelHold);
-    holdBtn.addEventListener('pointercancel', cancelHold);
-    holdBtn.addEventListener('pointerleave', cancelHold);
-    holdBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
   loadTurnstile();
