@@ -228,6 +228,30 @@ async function handleBans(request, env) {
   return jsonResponse({ ok: true, bans }, 200, request);
 }
 
+// 人机校验：验证 Cloudflare Turnstile 令牌（大厅进入前的真人校验）
+async function handleVerify(request, env) {
+  if (!env.TURNSTILE_SECRET) return jsonResponse({ ok: false, error: 'verify not configured' }, 500, request);
+  let payload;
+  try { payload = await request.json(); }
+  catch { return jsonResponse({ ok: false, error: 'bad json' }, 400, request); }
+  const token = typeof payload.token === 'string' ? payload.token : '';
+  if (!token || token.length > 2048) return jsonResponse({ ok: false, error: 'token required' }, 400, request);
+
+  try {
+    const form = new FormData();
+    form.append('secret', env.TURNSTILE_SECRET);
+    form.append('response', token);
+    const ip = request.headers.get('CF-Connecting-IP') || '';
+    if (ip) form.append('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+    const result = await r.json();
+    if (result && result.success === true) return jsonResponse({ ok: true }, 200, request);
+    return jsonResponse({ ok: false, error: 'human verification failed' }, 403, request);
+  } catch {
+    return jsonResponse({ ok: false, error: 'verify upstream error' }, 502, request);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -249,6 +273,10 @@ export default {
     if (url.pathname.endsWith('/ac/bans')) {
       return handleBans(request, env);
     }
-    return jsonResponse({ ok: true, service: 'bsp-ac', endpoints: ['/ac/heartbeat', '/ac/status', '/ac/player'] }, 200, request);
+    if (url.pathname.endsWith('/ac/verify')) {
+      if (request.method !== 'POST') return jsonResponse({ ok: false, error: 'method not allowed' }, 405, request);
+      return handleVerify(request, env);
+    }
+    return jsonResponse({ ok: true, service: 'bsp-ac', endpoints: ['/ac/heartbeat', '/ac/status', '/ac/player', '/ac/verify'] }, 200, request);
   }
 };

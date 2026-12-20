@@ -56,6 +56,21 @@
   </defs>
 </svg>
 
+<div class="human-gate" id="humanGate" role="dialog" aria-modal="true" aria-label="进服大厅人机校验">
+  <div class="hg-card">
+    <div class="hg-logo"><svg><use href="#i-shield"/></svg></div>
+    <div class="hg-eyebrow">HUMAN CHECK</div>
+    <h2>进服大厅 · 人机校验</h2>
+    <p class="hg-desc" id="hgDesc">完成下方验证后即可进入大厅，防止自动化脚本滥用。</p>
+    <div class="hg-ts" id="hgTurnstile"></div>
+    <div class="hg-status" id="hgStatus">正在加载人机校验…</div>
+    <div class="hg-fallback" id="hgFallback" hidden>
+      <button type="button" class="hg-hold" id="hgHold"><span class="hg-hold-fill"></span><span class="hg-hold-text">按住 2 秒完成本地校验</span></button>
+      <p class="hg-tip">人机校验组件加载较慢或不可用时使用本地校验</p>
+    </div>
+  </div>
+</div>
+
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -294,6 +309,7 @@
 
 <script src="data/servers.js"></script>
 <script src="assets/motion.js"></script>
+<script src="assets/human.js"></script>
 <script src="assets/room.js"></script>
 </body>
 </html>
