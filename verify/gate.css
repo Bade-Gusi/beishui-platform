@@ -1,0 +1,33 @@
+/* 背水官网 · 全站人机校验前置样式（验证通过前只加载本文件 + gate.js） */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --primary: #22D97E;
+  --text: #F2F5F3;
+  --text-3: #808C86;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, "SF Mono", monospace;
+  --ease: cubic-bezier(.22, .8, .28, 1);
+}
+html, body { margin: 0; padding: 0; background: #0D1A12; color: var(--text); }
+body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", system-ui, sans-serif; line-height: 1.6; }
+html.hg-lock, html.hg-lock body { overflow: hidden; }
+.human-gate { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 30%, rgba(18, 46, 34, .97), rgba(5, 12, 9, .99)); transition: opacity .38s var(--ease), visibility .38s; }
+.human-gate.is-passed { opacity: 0; visibility: hidden; pointer-events: none; }
+.hg-card { width: min(420px, 100%); padding: 28px 26px 24px; border-radius: 20px; text-align: center; background: linear-gradient(180deg, rgba(24, 40, 31, .97), rgba(12, 22, 17, .99)); border: 1px solid rgba(34, 217, 126, .28); box-shadow: 0 26px 70px rgba(0, 0, 0, .6), 0 0 40px rgba(34, 217, 126, .08); animation: hgIn .4s var(--ease); }
+@keyframes hgIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.hg-logo { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 16px; display: grid; place-items: center; color: var(--primary); background: rgba(34, 217, 126, .1); border: 1px solid rgba(34, 217, 126, .35); box-shadow: 0 0 24px rgba(34, 217, 126, .18); }
+.hg-logo svg { width: 26px; height: 26px; display: block; }
+.hg-eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: .22em; color: var(--primary); }
+.hg-card h2 { margin: 6px 0 0; font-size: 19px; color: var(--text); }
+.hg-desc { margin: 8px 0 0; font-size: 12px; line-height: 1.7; color: var(--text-3); }
+.hg-ts { margin: 18px auto 10px; min-height: 70px; display: flex; justify-content: center; align-items: center; }
+.hg-status { min-height: 18px; font-size: 12px; color: var(--text-3); }
+.hg-status.is-ok { color: var(--primary); }
+.hg-status.is-err { color: #FF7A7A; }
+.hg-fallback { margin-top: 10px; }
+.hg-fallback[hidden] { display: none; }
+.hg-hold { position: relative; width: 100%; height: 46px; border-radius: 12px; border: 1px solid rgba(34, 217, 126, .4); background: rgba(34, 217, 126, .08); color: #CFFFE4; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; overflow: hidden; user-select: none; touch-action: none; }
+.hg-hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, rgba(34, 217, 126, .35), rgba(34, 217, 126, .6)); pointer-events: none; }
+.hg-hold.is-holding .hg-hold-fill { width: 100%; transition: width 2s linear; }
+.hg-hold-text { position: relative; z-index: 1; }
+.hg-tip { margin: 8px 0 0; font-size: 10.5px; color: var(--text-3); }
+@media (prefers-reduced-motion: reduce) { .hg-card { animation: none; } .human-gate { transition: none; } }

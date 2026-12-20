@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-gate-page="room">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="背水进服大厅">
 <title>背水平台 · 用户专用进服大厅</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
-<link rel="stylesheet" href="assets/human.css">
+<link rel="stylesheet" href="../verify/gate.css">
 </head>
 <body data-motion="full">
 <div class="aurora" aria-hidden="true"></div>
@@ -55,10 +55,10 @@
 
 <div class="human-gate" id="humanGate" role="dialog" aria-modal="true" aria-label="进服大厅人机校验">
   <div class="hg-card">
-    <div class="hg-logo"><svg><use href="#i-shield"/></svg></div>
+    <div class="hg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>
     <div class="hg-eyebrow">HUMAN CHECK</div>
-    <h2>进服大厅 · 人机校验</h2>
-    <p class="hg-desc" id="hgDesc">完成下方验证后即可进入大厅，防止自动化脚本滥用。</p>
+    <h2>背水官网 · 人机校验</h2>
+    <p class="hg-desc" id="hgDesc">完成一次验证即可全站通行，之后访问官网任何页面都无需再次验证。</p>
     <div class="hg-ts" id="hgTurnstile"></div>
     <div class="hg-status" id="hgStatus">正在加载人机校验…</div>
     <div class="hg-fallback" id="hgFallback" hidden>
@@ -263,7 +263,7 @@
             <span class="ac-orbit"></span>
             <span class="ac-core"><svg><use href="#i-shield"/></svg></span>
           </div>
-          <p class="ac-status" id="acStatus">正在读取反作弊配置…</p>
+          <p class="ac-status" id="acStatus">正在加载…</p>
           <p class="aside-note" id="acNote">进服前开启背水反作弊客户端，心跳会自动同步到大厅。</p>
           <div class="ac-meta"><span><i></i>当前在线守护</span><b id="acOnline">—</b></div>
           <a class="btn aside-btn" id="acDownload" href="#" target="_blank" rel="noopener" hidden><svg><use href="#i-download"/></svg>获取反作弊客户端</a>
@@ -304,6 +304,6 @@
 <div id="modalRoot"></div>
 <div id="toastRoot" class="toasts" aria-live="polite"></div>
 
-<script src="assets/human.js"></script>
+<script src="../verify/gate.js"></script>
 </body>
 </html>

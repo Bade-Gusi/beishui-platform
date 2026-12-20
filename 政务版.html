@@ -1,9 +1,7 @@
-<!DOCTYPE html><html lang="zh-CN"><head>
+<!DOCTYPE html><html lang="zh-CN" data-gate-page="site"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>背水对战平台 · 官方网站（政务版）</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ================= 基础与变量 ================= */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -447,10 +445,24 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
   .rv{opacity:1;transform:none}
 }
 </style>
-  <link rel="stylesheet" href="bsp-anim.css">
-  <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="verify/gate.css">
 </head>
 <body data-motion="lite">
+
+<div class="human-gate" id="humanGate" role="dialog" aria-modal="true" aria-label="背水官网人机校验">
+  <div class="hg-card">
+    <div class="hg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <div class="hg-eyebrow">HUMAN CHECK</div>
+    <h2>背水官网 · 人机校验</h2>
+    <p class="hg-desc" id="hgDesc">完成一次验证即可全站通行，之后访问官网任何页面都无需再次验证。</p>
+    <div class="hg-ts" id="hgTurnstile"></div>
+    <div class="hg-status" id="hgStatus">正在加载人机校验…</div>
+    <div class="hg-fallback" id="hgFallback" hidden>
+      <button type="button" class="hg-hold" id="hgHold"><span class="hg-hold-fill"></span><span class="hg-hold-text">按住 2 秒完成本地校验</span></button>
+      <p class="hg-tip">人机校验组件加载较慢或不可用时使用本地校验</p>
+    </div>
+  </div>
+</div>
 
 <!-- ===== 顶部工具条 ===== -->
 <div class="topbar">
@@ -470,7 +482,7 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
 <header class="masthead">
   <div class="wrap">
     <div class="brand">
-      <img src="logo.png" alt="背水对战平台 BSP 徽标">
+      <img data-src="logo.png" alt="背水对战平台 BSP 徽标">
       <div class="brand-txt">
         <h1>背水对战平台</h1>
         <div class="en">BeiShui Battle Platform · BSP</div>
@@ -518,7 +530,7 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
         <div class="slide s1 on">
           <span class="tagline">正 式 发 布</span>
           <h2>背水对战平台 V2.14.0<br>进服大厅反作弊守护联动 · 人机校验 · 安全加固</h2>
-          <p>进服大厅上线「反作弊守护」：点击任意服务器自动唤起本地反作弊客户端，SteamID 与所选服务器实时心跳上报；进入大厅先过人机校验，未验证不预加载，省流量更安全；服务端限速、验签、防重放全面加固。</p>
+          <p>进服大厅上线「反作弊守护」：点击任意服务器自动唤起本地反作弊客户端，SteamID 与所选服务器实时心跳上报；全站进入前只需一次人机校验，令牌通行全站；未验证不预加载，省流量更安全；服务端限速、验签、防重放全面加固。</p>
           <span class="wm">背水</span>
         </div>
         <div class="slide s2">
@@ -557,7 +569,7 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
           <div class="focus-img"><span class="badge">平台要闻</span><span class="glyph">BSP V2.14</span></div>
           <div class="focus-body">
             <h3><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.14.0 发布：进服大厅反作弊守护联动、人机校验与安全加固</a></h3>
-            <p>大厅新增反作弊守护卡片，点击进服自动拉起本地客户端并上报心跳；Turnstile 人机校验 + 未验证不预加载；心跳后端 Pages 限速、验签、防重放，客户端单文件混淆内置版本号。</p>
+            <p>大厅新增反作弊守护卡片，点击进服自动拉起本地客户端并上报心跳；全站一次人机校验（令牌通行全站）+ 未验证不预加载；心跳后端 Pages 限速、验签、防重放，客户端单文件混淆内置版本号。</p>
             <div class="focus-meta"><span>2026.12.20</span><span>版本 V2.14.0</span><span>来源：背水工作室</span></div>
           </div>
         </div>
@@ -837,8 +849,8 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
 1.【新增】「进服大厅反作弊守护」进服大厅新增反作弊守护卡片，实时显示当前在线守护人数，进服前先过守护这一关！<br>
 2.【新增】「点击进服自动拉起反作弊」玩家在大厅点击任意服务器（主服 / 二服），浏览器自动唤起本地「背水反作弊」客户端，客户端立刻把 SteamID 与所选服务器随心跳上报，玩哪个服就报哪个服，一个不漏！<br>
 3.【新增】「背水反作弊客户端 v0.5.3」单文件自包含 exe（约 66MB，无需安装 .NET、无需额外配置），内置版本号，Release 自动 IL 混淆防反编译；模块扫描全面升级（可疑关键字、幽灵模块、可疑路径、核心模块与系统 DLL 劫持），全程只读不碰内存、不触 VAC！<br>
-4.【新增】「大厅人机校验」进入大厅前先过 Cloudflare Turnstile 人机验证，服务端二次核验；验证组件加载失败或超时自动切换为本地按住 2 秒校验，正常玩家不会被挡在门外！<br>
-5.【优化】「未验证不预加载」人机校验通过前只加载校验所需的一丁点脚本与样式，大厅样式、图片、服务器配置与脚本全部等验证通过后才加载，省流量省带宽，稳！<br>
+4.【新增】「全站人机校验」整个官网（首页、经典版、政务版、进服大厅）进入前只需验证一次：通过 Cloudflare Turnstile 人机验证后领取通行令牌并保存在本地，之后全站所有页面直接通行、不再重复验证；验证组件加载失败或超时自动切换为本地按住 2 秒校验，正常玩家不会被挡在门外！<br>
+5.【优化】「未验证不预加载」人机校验通过前，全站只加载极小的校验脚本与样式，网站字体、图片、动画样式与脚本、大厅配置全部等验证通过后才按需加载，最大程度节省流量和带宽！<br>
 6.【安全】「心跳后端加固」心跳服务运行在 Cloudflare Pages（bsp-ac.pages.dev）：HMAC-SHA256 验签、挑战-响应防重放、请求体大小限制、分接口按 IP 限速、管理接口令牌保护（玩家查询与封禁列表不再对公众开放）、安全响应头，防刷量防滥用！<br>
 7.【安全】「客户端协议校验」自定义协议参数严格校验服务器 ID、地址格式与昵称长度，防止恶意网页伪造参数刷屏或污染日志；心跳继续带 clientHash，可核对客户端是否被改包！<br>
 8.【调整】总版本号升级至 V2.14.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
@@ -1339,7 +1351,7 @@ Q：游戏时长怎么计算的？A：从你完全连接成功开始，到断开
   <div class="wrap">
     <div>
       <div class="foot-brand">
-        <img src="logo.png" alt="BSP">
+        <img data-src="logo.png" alt="BSP">
         <div><b>背水对战平台</b><span>BEISHUI BATTLE PLATFORM</span></div>
       </div>
       <div>背水工作室 · 高性能服务器统一布控中心</div>
@@ -1485,7 +1497,6 @@ document.addEventListener('DOMContentLoaded',function(){
   });
 });
 </script>
-  <script src="bsp-anim.js" defer></script>
-  <script src="motion.js" defer></script>
+<script src="verify/gate.js"></script>
 </body>
 </html>

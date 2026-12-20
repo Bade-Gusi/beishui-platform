@@ -28,6 +28,7 @@ const ALLOWED_ORIGINS = [
 
 const HEARTBEAT_TTL_SECONDS = 90;   // 客户端 15 秒一跳，90 秒内没心跳视为离线
 const MAX_CLOCK_SKEW_SECONDS = 120; // 允许的时间戳偏差
+const GATE_TOKEN_TTL_SECONDS = 30 * 24 * 3600; // 全站人机校验令牌有效期：30 天（一次验证，全站通行）
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
@@ -334,7 +335,14 @@ async function handleVerify(request, env) {
     if (result.action && result.action !== 'hall_verify') {
       return jsonResponse({ ok: false, error: 'action mismatch' }, 403, request);
     }
-    return jsonResponse({ ok: true }, 200, request);
+    // 签发全站通行令牌（无状态 HMAC 签名，不写 KV，零存储开销）
+    const nowSec = Math.floor(Date.now() / 1000);
+    const exp = nowSec + GATE_TOKEN_TTL_SECONDS;
+    const payloadJson = JSON.stringify({ v: 1, iat: nowSec, exp, r: randomHex(8) });
+    const payload = btoa(payloadJson).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const tokenKey = env.SITE_TOKEN_SECRET || ('verify:' + env.TURNSTILE_SECRET);
+    const sig = await hmacHex(tokenKey, payload);
+    return jsonResponse({ ok: true, token: payload + '.' + sig, exp }, 200, request);
   } catch {
     return jsonResponse({ ok: false, error: 'verify upstream error' }, 502, request);
   }

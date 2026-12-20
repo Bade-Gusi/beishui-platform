@@ -1,9 +1,7 @@
-<!DOCTYPE html><html lang="zh-CN"><head>
+<!DOCTYPE html><html lang="zh-CN" data-gate-page="site"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>背水对战平台 · 选择版本</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -213,10 +211,24 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
   .crest{animation:none}
 }
 </style>
-  <link rel="stylesheet" href="bsp-anim.css">
-  <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="verify/gate.css">
 </head>
 <body data-bsp-page-loader data-bsp-loader-msg="正在进入背水对战平台..." data-motion="full">
+
+<div class="human-gate" id="humanGate" role="dialog" aria-modal="true" aria-label="背水官网人机校验">
+  <div class="hg-card">
+    <div class="hg-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <div class="hg-eyebrow">HUMAN CHECK</div>
+    <h2>背水官网 · 人机校验</h2>
+    <p class="hg-desc" id="hgDesc">完成一次验证即可全站通行，之后访问官网任何页面都无需再次验证。</p>
+    <div class="hg-ts" id="hgTurnstile"></div>
+    <div class="hg-status" id="hgStatus">正在加载人机校验…</div>
+    <div class="hg-fallback" id="hgFallback" hidden>
+      <button type="button" class="hg-hold" id="hgHold"><span class="hg-hold-fill"></span><span class="hg-hold-text">按住 2 秒完成本地校验</span></button>
+      <p class="hg-tip">人机校验组件加载较慢或不可用时使用本地校验</p>
+    </div>
+  </div>
+</div>
 
 <div class="topnote">
   <div class="l"><span class="dot"></span>背水工作室 · 高性能服务器统一布控中心</div>
@@ -225,7 +237,7 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
 
 <main class="wrap">
   <div class="hero">
-    <div class="crest anim d1"><img src="logo.png" alt="背水对战平台徽标"></div>
+    <div class="crest anim d1"><img data-src="logo.png" alt="背水对战平台徽标"></div>
     <h1 class="anim d2">背水对战平台</h1>
     <div class="en anim d2">Choose Your Interface</div>
     <div class="rule anim d2"></div>
@@ -327,7 +339,6 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
   });
 })();
 </script>
-  <script src="bsp-anim.js" defer></script>
-  <script src="motion.js" defer></script>
+<script src="verify/gate.js"></script>
 </body>
 </html>
