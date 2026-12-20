@@ -1,0 +1,11 @@
+name = "bsp-ac"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+
+# 1) wrangler kv namespace create AC_KV  → 把返回的 id 填到下面
+# 2) wrangler secret put AC_SHARED_KEY   → 输入与客户端 config.json 相同的 SharedKey
+# 3) wrangler deploy
+
+[[kv_namespaces]]
+binding = "AC_KV"
+id = "ae24c94ac63340768be892ed4f41ddb0"

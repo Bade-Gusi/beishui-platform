@@ -2,7 +2,7 @@
  * 策略：同源 GET 网络优先，失败时回退缓存。
  * 不缓存 /api/ 请求，避免本地启动接口与实时状态被旧数据覆盖。
  */
-const CACHE = 'bsp-room-v2.13.0';
+const CACHE = 'bsp-room-v2.13.1';
 const CORE = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const CORE = [
   './assets/logo.png',
   './assets/favicon.ico',
   './data/servers.js',
+  './data/anticheat.json',
   './manifest.webmanifest'
 ];
 
@@ -43,6 +44,8 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf('/api/') !== -1) return;
+  // 反作弊开关需要实时读取，不走离线缓存
+  if (url.pathname.indexOf('/data/anticheat.json') !== -1) return;
 
   event.respondWith(
     fetch(request)

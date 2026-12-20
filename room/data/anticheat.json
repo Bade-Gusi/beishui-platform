@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "required": false,
+  "minVersion": "0.5.0",
+  "heartbeatUrl": "https://bsp-ac.pages.dev/ac/heartbeat",
+  "statusUrl": "https://bsp-ac.pages.dev/ac/status",
+  "downloadUrl": "",
+  "announcement": "背水反作弊守护已开启：在大厅点击进服会自动唤起反作弊客户端，并把心跳同步到平台。",
+  "updatedAt": "2026-12-20T19:12:00+08:00"
+}

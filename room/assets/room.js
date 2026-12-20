@@ -77,7 +77,11 @@
     deferredPrompt: null,
     shortcutState: null,
     standalone: false,
-    promptTimer: null
+    promptTimer: null,
+    acConfig: null,
+    acOn: null,
+    acStats: null,
+    acTimer: null
   };
 
   var els = {};
@@ -1337,6 +1341,30 @@
     navigateSteam(uri);
   }
 
+  // 点击进服时同步唤起本地「背水反作弊」客户端（注册了 bspac:// 协议），
+  // 客户端会自动开启守护并把 SteamID + 目标服务器随心跳上报。
+  function wakeAntiCheat(s, password, done) {
+    var cb = typeof done === 'function' ? done : function () {};
+    if (state.acOn !== true) { cb(); return; }
+    var qs = 'server=' + encodeURIComponent(s.id || '') +
+      '&address=' + encodeURIComponent(s.address || '') +
+      '&name=' + encodeURIComponent(s.name || '');
+    if (password) qs += '&password=' + encodeURIComponent(password);
+    var uri = 'bspac://join?' + qs;
+    try {
+      var a = document.createElement('a');
+      a.href = uri;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('正在唤起本地反作弊客户端…', 'ok');
+    } catch (e) { /* 未安装客户端时不影响后续进服 */ }
+    // 浏览器处理自定义协议需要一点时间，稍后继续原有的 CS2 启动流程
+    setTimeout(cb, 650);
+  }
+
   function launch(s, password) {
     if (!isValidAddress(s.address)) {
       toast('服务器地址无效，请先在数据设置中修正', 'error');
@@ -1344,14 +1372,16 @@
     }
 
     var uri = buildSteamUri(s, password);
-    toast('正在启动 CS2…');
+    toast('正在准备反作弊并启动 CS2…');
 
-    directLaunch(s, password).then(function (ok) {
-      if (ok) {
-        toast('CS2 已启动，正在连接服务器…', 'ok');
-        return;
-      }
-      fallbackLaunch(uri, s, password);
+    wakeAntiCheat(s, password, function () {
+      directLaunch(s, password).then(function (ok) {
+        if (ok) {
+          toast('CS2 已启动，正在连接服务器…', 'ok');
+          return;
+        }
+        fallbackLaunch(uri, s, password);
+      });
     });
   }
 
@@ -1754,6 +1784,90 @@
     input.click();
   }
 
+  /* ---------------- 反作弊守护（与背水反作弊客户端联动） ---------------- */
+
+  var AC_CONFIG_URL = 'data/anticheat.json';
+  var AC_POLL_MS = 30000;
+
+  function fetchAcConfig() {
+    // 加时间戳绕过 GitHub Pages / 浏览器缓存，保证开关改动能尽快生效
+    return fetch(AC_CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (cfg) {
+        state.acConfig = cfg || {};
+        state.acOn = state.acConfig.enabled !== false;
+        state.acStats = null;
+        renderAc();
+        fetchAcStatus();
+      })
+      .catch(function () {
+        state.acConfig = null;
+        state.acOn = null;
+        state.acStats = null;
+        renderAc();
+      });
+  }
+
+  function fetchAcStatus() {
+    var url = state.acConfig && String(state.acConfig.statusUrl || '').trim();
+    if (!url || state.acOn !== true) return;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+    fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (data && typeof data.online === 'number') {
+          state.acStats = { online: data.online, healthy: typeof data.healthy === 'number' ? data.healthy : data.online };
+          renderAc();
+        }
+      })
+      .catch(function () { /* 状态服务未部署时保持静态展示 */ })
+      .then(function () { if (timer) clearTimeout(timer); });
+  }
+
+  function renderAc() {
+    var card = els.acCard;
+    if (!card) return;
+    var on = state.acOn;
+    card.classList.toggle('is-on', on === true);
+    card.classList.toggle('is-off', on === false);
+    card.classList.toggle('is-unknown', on === null);
+
+    if (els.acBadge) els.acBadge.textContent = on === true ? '已开启' : (on === false ? '未开启' : '未连接');
+    if (els.acStatus) {
+      els.acStatus.textContent = on === true ? '反作弊守护已开启'
+        : (on === false ? '反作弊守护未开启' : '暂时无法读取反作弊配置');
+    }
+    if (els.acNote) {
+      var note = on === true && state.acConfig ? String(state.acConfig.announcement || '').trim() : '';
+      if (!note) {
+        note = on === true
+          ? '进服前开启背水反作弊客户端，心跳会自动同步到大厅。'
+          : (on === false ? '管理员暂未开启反作弊守护，当前进服无需客户端。' : '请检查网络后刷新页面重试。');
+      }
+      els.acNote.textContent = note;
+    }
+    if (els.acOnline) {
+      els.acOnline.textContent = on === true
+        ? (state.acStats ? String(state.acStats.online) + ' 人' : '—')
+        : '—';
+    }
+    if (els.acDownload) {
+      var url = state.acConfig && String(state.acConfig.downloadUrl || '').trim();
+      if (url) { els.acDownload.href = url; els.acDownload.hidden = false; }
+      else { els.acDownload.hidden = true; }
+    }
+  }
+
+  function startAcPolling() {
+    fetchAcConfig();
+    if (state.acTimer) clearInterval(state.acTimer);
+    state.acTimer = setInterval(function () {
+      if (document.visibilityState !== 'visible') return;
+      fetchAcConfig();
+    }, AC_POLL_MS);
+  }
+
   /* ---------------- 启动 ---------------- */
 
   function init() {
@@ -1795,7 +1909,13 @@
       shortcutPrompt: document.getElementById('shortcutPrompt'),
       asideLaunchMode: document.getElementById('asideLaunchMode'),
       launchHint: document.getElementById('launchHint'),
-      main: document.querySelector('.main')
+      main: document.querySelector('.main'),
+      acCard: document.getElementById('acCard'),
+      acBadge: document.getElementById('acBadge'),
+      acStatus: document.getElementById('acStatus'),
+      acNote: document.getElementById('acNote'),
+      acOnline: document.getElementById('acOnline'),
+      acDownload: document.getElementById('acDownload')
     };
 
     loadPrefs();
@@ -1819,6 +1939,7 @@
     setupShortcut();
     registerServiceWorker();
     checkLocalLaunch();
+    startAcPolling();
     refresh(false);
   }
 

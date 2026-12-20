@@ -244,6 +244,19 @@
           <p class="aside-note">本地服务运行时直接启动 CS2；公开页面自动使用 Steam 协议。若无法唤起 Steam，请复制连接指令手动进入。</p>
         </section>
 
+        <section class="aside-card ac-card is-unknown" id="acCard" aria-live="polite">
+          <div class="aside-title"><svg><use href="#i-shield"/></svg>反作弊守护<em class="ac-badge" id="acBadge">检测中</em></div>
+          <div class="ac-stage" aria-hidden="true">
+            <span class="ac-ring"></span><span class="ac-ring ac-ring-2"></span>
+            <span class="ac-orbit"></span>
+            <span class="ac-core"><svg><use href="#i-shield"/></svg></span>
+          </div>
+          <p class="ac-status" id="acStatus">正在读取反作弊配置…</p>
+          <p class="aside-note" id="acNote">进服前开启背水反作弊客户端，心跳会自动同步到大厅。</p>
+          <div class="ac-meta"><span><i></i>当前在线守护</span><b id="acOnline">—</b></div>
+          <a class="btn aside-btn" id="acDownload" href="#" target="_blank" rel="noopener" hidden><svg><use href="#i-download"/></svg>获取反作弊客户端</a>
+        </section>
+
         <section class="aside-card">
           <div class="aside-title"><svg><use href="#i-shield"/></svg>进服提示</div>
           <p class="aside-note">服务器由 FRP 隧道转发，进服前请确认加速器或网络状态。遇到满员、密码或账号问题，联系管理员处理。</p>
