@@ -794,7 +794,7 @@
   animation: m-shortcut-out .22s var(--m-ease-out) both;
 }
 
-.toast {
+.toasts .toast {
   animation: m-toast-in .32s var(--m-ease-spring) both;
 }
 
