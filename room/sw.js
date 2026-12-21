@@ -2,7 +2,7 @@
  * 策略：同源 GET 网络优先，失败时回退缓存。
  * 不缓存 /api/ 请求，避免本地启动接口与实时状态被旧数据覆盖。
  */
-const CACHE = 'bsp-room-v2.14.7';
+const CACHE = 'bsp-room-v2.14.8';
 const CORE = [
   './',
   './index.html',
