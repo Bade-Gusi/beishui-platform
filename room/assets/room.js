@@ -81,7 +81,8 @@
     acConfig: null,
     acOn: null,
     acStats: null,
-    acTimer: null
+    acTimer: null,
+    acLaunchCtx: null
   };
 
   var els = {};
@@ -795,6 +796,7 @@
       els.modalRoot.innerHTML = '';
       state.pendingJoin = null;
       state.editingId = null;
+      state.acLaunchCtx = null;
       renderNav();
       if (state.lastFocus && document.contains(state.lastFocus)) {
         try { state.lastFocus.focus(); } catch (e) { /* ignore */ }
@@ -1351,16 +1353,19 @@
     showAcFallback._t = setTimeout(function () { el.hidden = true; }, 20000);
   }
 
-  function wakeAntiCheat(s, password, done) {
+  function wakeAntiCheat(s, password, acEntry, done) {
     var cb = typeof done === 'function' ? done : function () {};
     if (state.acOn !== true) { cb(); return; }
     var qs = 'server=' + encodeURIComponent(s.id || '') +
       '&address=' + encodeURIComponent(s.address || '') +
       '&name=' + encodeURIComponent(s.name || '');
     if (password) qs += '&password=' + encodeURIComponent(password);
-    // 直连 FRP 心跳地址（按玩家所选服务器）随协议一起带给本地客户端，不经过 Cloudflare 中转
-    var endpoints = state.acConfig && state.acConfig.heartbeatEndpoints;
-    var hb = endpoints && s.id && endpoints[s.id] ? String(endpoints[s.id]).trim() : '';
+    // 玩家在反作弊入口弹窗中选定的 FRP 心跳入口；没有则回退到旧配置
+    var hb = acEntry && acEntry.endpoint ? String(acEntry.endpoint).trim() : '';
+    if (!hb) {
+      var endpoints = state.acConfig && state.acConfig.heartbeatEndpoints;
+      hb = endpoints && s.id && endpoints[s.id] ? String(endpoints[s.id]).trim() : '';
+    }
     if (hb && /^[A-Za-z0-9.-]+:[0-9]{1,5}$/.test(hb)) qs += '&hb=' + encodeURIComponent(hb);
     var uri = 'bspac://join?' + qs;
 
@@ -1389,16 +1394,49 @@
     }, 1200);
   }
 
-  function launch(s, password) {
+  function getAcEntries(s) {
+    var list = state.acConfig && state.acConfig.antiCheatEntries;
+    if (Array.isArray(list) && list.length) {
+      return list.filter(function (e) { return e && typeof e.endpoint === 'string' && /^[A-Za-z0-9.-]+:[0-9]{1,5}$/.test(e.endpoint.trim()); });
+    }
+    var endpoints = state.acConfig && state.acConfig.heartbeatEndpoints;
+    var ep = endpoints && s && s.id && endpoints[s.id] ? String(endpoints[s.id]).trim() : '';
+    return ep && /^[A-Za-z0-9.-]+:[0-9]{1,5}$/.test(ep) ? [{ name: '默认入口', desc: '当前服务器心跳入口', endpoint: ep }] : [];
+  }
+
+  function openAcEntryChooser(s, password) {
+    var list = getAcEntries(s);
+    if (!list.length) { launch(s, password, { endpoint: '' }); return; }
+    state.acLaunchCtx = { id: s.id, password: password || '' };
+    var rows = list.map(function (e, i) {
+      var ep = String(e.endpoint || '').trim();
+      var tag = i === 0 ? '推荐' : (i === list.length - 1 && list.length > 1 ? '备用' : '');
+      return '<button type="button" class="ac-entry" data-action="ac-entry" data-entry="' + esc(ep) + '">' +
+        '<span class="ac-entry-idx">' + (i + 1) + '</span>' +
+        '<span class="ac-entry-main"><b>' + esc(e.name || ('入口 ' + (i + 1))) + '</b><small>' + esc(e.desc || '') + '</small></span>' +
+        '<span class="ac-entry-ep">' + esc(ep) + '</span>' +
+        (tag ? '<em class="ac-entry-tag">' + tag + '</em>' : '') +
+      '</button>';
+    }).join('');
+    var html = modalHead('选择反作弊入口', '进入「' + s.name + '」前，请选择本次使用的反作弊心跳入口') +
+      '<div class="modal-body">' +
+        '<div class="ac-entries">' + rows + '</div>' +
+        '<p class="field-hint" style="margin-top:12px">不同入口只影响反作弊心跳走哪条 FRP 线路，进服地址仍是 <code>' + esc(s.address) + '</code>。</p>' +
+      '</div>';
+    openModal(html, 'modal-md');
+  }
+
+  function launch(s, password, acEntry) {
     if (!isValidAddress(s.address)) {
       toast('服务器地址无效，请先在数据设置中修正', 'error');
       return;
     }
+    if (!acEntry) { openAcEntryChooser(s, password); return; }
 
     var uri = buildSteamUri(s, password);
     toast('正在准备反作弊并启动 CS2…');
 
-    wakeAntiCheat(s, password, function () {
+    wakeAntiCheat(s, password, acEntry, function () {
       directLaunch(s, password).then(function (ok) {
         if (ok) {
           toast('CS2 已启动，正在连接服务器…', 'ok');
@@ -1689,6 +1727,15 @@
         if (act === 'fav') { toggleFav(id); return; }
         if (act === 'copy') { copyConnect(id); return; }
         if (act === 'join') { requestJoin(id); return; }
+        if (act === 'ac-entry') {
+          var ctx = state.acLaunchCtx;
+          var srv = ctx && findServer(ctx.id);
+          var chosen = { endpoint: action.getAttribute('data-entry') || '' };
+          closeModal();
+          state.acLaunchCtx = null;
+          if (srv) launch(srv, ctx.password || srv.password || '', chosen);
+          return;
+        }
         if (act === 'detail') { openDetail(id); return; }
         if (act === 'settings') { openSettings(); return; }
         if (act === 'close') { closeModal(); return; }
@@ -1747,8 +1794,8 @@
         var pwd = input ? input.value : '';
         var s = findServer(state.pendingJoin);
         if (!s) { closeModal(); return; }
-        launch(s, pwd || s.password || '');
         closeModal();
+        setTimeout(function () { launch(s, pwd || s.password || ''); }, 220);
       }
     });
 

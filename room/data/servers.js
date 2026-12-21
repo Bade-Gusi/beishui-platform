@@ -42,20 +42,5 @@ window.BEISHUI_SERVERS = [
     "appId": 730,
     "tags": ["主服", "满十", "FRP"],
     "note": "由 FRP 隧道转发。进服前请确认隧道已启动；如果连接失败，请检查 30355/UDP 是否畅通。"
-  },
-  {
-    "id": "bsp-second",
-    "name": "背水 · 二服",
-    "address": "frp-hip.com:30356",
-    "map": "de_dust2",
-    "mode": "混战",
-    "region": "远程",
-    "players": null,
-    "maxPlayers": 20,
-    "password": "",
-    "requirePassword": false,
-    "appId": 730,
-    "tags": ["二服", "混战", "FRP"],
-    "note": "由 FRP 隧道转发；请确认 30356/UDP 已放行。"
   }
 ];

@@ -1530,3 +1530,15 @@ html.hg-lock, html.hg-lock body { overflow: hidden; }
 .ac-fallback-close { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--text-3); cursor: pointer; font-size: 13px; }
 .ac-fallback-close:hover { background: rgba(255, 255, 255, .07); color: var(--text); }
 @media (max-width: 560px) { .ac-fallback { flex-wrap: wrap; } .ac-fallback-text { flex-basis: 100%; } }
+
+/* ---- 反作弊入口选择弹窗 ---- */
+.ac-entries { display: flex; flex-direction: column; gap: 10px; }
+.ac-entry { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: rgba(255, 255, 255, .03); color: var(--text); text-align: left; cursor: pointer; font-family: inherit; transition: border-color .25s var(--ease), background .25s var(--ease), transform .25s var(--ease); }
+.ac-entry:hover { border-color: rgba(34, 217, 126, .55); background: rgba(34, 217, 126, .08); transform: translateY(-1px); }
+.ac-entry-idx { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--primary); background: rgba(34, 217, 126, .12); border: 1px solid rgba(34, 217, 126, .28); }
+.ac-entry-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac-entry-main b { font-size: 13px; font-weight: 600; }
+.ac-entry-main small { font-size: 11px; color: var(--text-3); }
+.ac-entry-ep { flex: 0 0 auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); }
+.ac-entry-tag { position: absolute; top: -8px; right: 12px; padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 9.5px; font-weight: 600; color: #0A1510; background: var(--primary); }
+@media (max-width: 520px) { .ac-entry { flex-wrap: wrap; } .ac-entry-ep { flex-basis: 100%; padding-left: 40px; } }
