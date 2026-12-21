@@ -1389,7 +1389,7 @@
     // 浏览器处理自定义协议需要一点时间，稍后继续原有的 CS2 启动流程
     setTimeout(function () {
       try { window.removeEventListener('blur', onBlur); } catch (e) { /* ignore */ }
-      cb();
+      cb(blurred);
       if (state.acOn === true && !blurred) showAcFallback();
     }, 1200);
   }
@@ -1436,7 +1436,12 @@
     var uri = buildSteamUri(s, password);
     toast('正在准备反作弊并启动 CS2…');
 
-    wakeAntiCheat(s, password, acEntry, function () {
+    wakeAntiCheat(s, password, acEntry, function (clientLaunched) {
+      // 本地反作弊客户端被成功唤起时，由客户端负责启动 Steam 并连接服务器，避免两个外部协议同时弹出被浏览器拦截
+      if (clientLaunched === true) {
+        toast('已交由本地反作弊启动游戏并连接服务器…', 'ok');
+        return;
+      }
       directLaunch(s, password).then(function (ok) {
         if (ok) {
           toast('CS2 已启动，正在连接服务器…', 'ok');
