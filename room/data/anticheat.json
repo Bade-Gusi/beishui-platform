@@ -1,14 +1,14 @@
 {
   "enabled": true,
   "required": false,
-  "minVersion": "0.6.5",
+  "minVersion": "0.6.6",
   "heartbeatUrl": "",
   "statusUrl": "",
   "downloadUrl": "https://bade-gusi.github.io/beishui-platform/download/BSPAntiCheat-lite.exe",
-  "announcement": "背水反作弊守护已开启：在大厅点击进服会自动唤起反作弊客户端，心跳经 FRP 直连所选游戏服。",
-  "updatedAt": "2026-12-21T19:00:00+08:00",
-  "downloadSha256": "1cf129a7c69d1f094144364b046ae0da45b36ccc8d7316317b9b15d40a919ac6",
-  "downloadSize": 347819,
+  "announcement": "背水反作弊守护已开启：在大厅点击进服会自动唤起反作弊客户端，心跳经 FRP（TCP）直连所选游戏服。",
+  "updatedAt": "2026-12-21T19:15:00+08:00",
+  "downloadSha256": "6ad95a7465f4e928af20a463ce4d23914a1aba4aea3e553e05964a680f600968",
+  "downloadSize": 348331,
   "heartbeatEndpoints": {
     "bsp-main": "frp-hip.com:30355"
   },
@@ -32,5 +32,5 @@
       "endpoint": "frp-act.com:18459"
     }
   ],
-  "latestVersion": "0.6.5"
+  "latestVersion": "0.6.6"
 }
