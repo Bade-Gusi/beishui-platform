@@ -1351,6 +1351,12 @@
     el.hidden = false;
     clearTimeout(showAcFallback._t);
     showAcFallback._t = setTimeout(function () { el.hidden = true; }, 20000);
+    // 本机检测不到反作弊客户端时，自动帮他触发一次轻量版下载（每个标签页只自动下过一次）
+    if (!showAcFallback._autoDownloaded) {
+      showAcFallback._autoDownloaded = true;
+      var dl = document.getElementById('acFallbackDownload');
+      if (dl) { try { dl.click(); } catch (e) { /* ignore */ } }
+    }
   }
 
   function wakeAntiCheat(s, password, acEntry, done) {
