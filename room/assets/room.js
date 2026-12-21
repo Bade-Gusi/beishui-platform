@@ -1424,10 +1424,20 @@
         (tag ? '<em class="ac-entry-tag">' + tag + '</em>' : '') +
       '</button>';
     }).join('');
+    var saved = '';
+    try { saved = localStorage.getItem('bsp-room.ac-entry.v1') || ''; } catch (e) { saved = ''; }
     var html = modalHead('选择反作弊入口', '进入「' + s.name + '」前，请选择本次使用的反作弊心跳入口') +
       '<div class="modal-body">' +
         '<div class="ac-entries">' + rows + '</div>' +
         '<p class="field-hint" style="margin-top:12px">不同入口只影响反作弊心跳走哪条 FRP 线路，进服地址仍是 <code>' + esc(s.address) + '</code>。</p>' +
+        '<form class="ac-custom" data-form="ac-custom">' +
+          '<label for="acCustomInput">自定义反作弊入口</label>' +
+          '<div class="ac-custom-row">' +
+            '<input id="acCustomInput" name="ac-entry" type="text" autocomplete="off" spellcheck="false" placeholder="host:port，例如 frp-act.com:18459" value="' + esc(saved) + '">' +
+            '<button type="submit" class="btn btn-primary">使用此入口</button>' +
+          '</div>' +
+          '<p class="field-err" id="acCustomErr"></p>' +
+        '</form>' +
       '</div>';
     openModal(html, 'modal-md');
   }
@@ -1799,6 +1809,22 @@
       if (form.matches('[data-form="server"]')) {
         e.preventDefault();
         submitServer();
+      } else if (form.matches('[data-form="ac-custom"]')) {
+        e.preventDefault();
+        var inp = form.querySelector('[name="ac-entry"]');
+        var ep = inp ? String(inp.value || '').trim() : '';
+        var errEl = form.querySelector('.field-err');
+        if (!/^[A-Za-z0-9.-]+:[0-9]{1,5}$/.test(ep)) {
+          if (errEl) errEl.textContent = '格式应为 host:port，例如 frp-act.com:18459';
+          if (inp) inp.focus();
+          return;
+        }
+        try { localStorage.setItem('bsp-room.ac-entry.v1', ep); } catch (e2) { /* ignore */ }
+        var cctx = state.acLaunchCtx;
+        var csrv = cctx && findServer(cctx.id);
+        closeModal();
+        state.acLaunchCtx = null;
+        if (csrv) launch(csrv, cctx.password || csrv.password || '', { endpoint: ep });
       } else if (form.matches('[data-form="password"]')) {
         e.preventDefault();
         var input = form.querySelector('[name="password"]');

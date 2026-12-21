@@ -1542,3 +1542,12 @@ html.hg-lock, html.hg-lock body { overflow: hidden; }
 .ac-entry-ep { flex: 0 0 auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); }
 .ac-entry-tag { position: absolute; top: -8px; right: 12px; padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 9.5px; font-weight: 600; color: #0A1510; background: var(--primary); }
 @media (max-width: 520px) { .ac-entry { flex-wrap: wrap; } .ac-entry-ep { flex-basis: 100%; padding-left: 40px; } }
+
+/* ---- 自定义反作弊入口 ---- */
+.ac-custom { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.ac-custom label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.ac-custom-row { display: flex; gap: 8px; }
+.ac-custom-row input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255, 255, 255, .04); color: var(--text); font-family: var(--font-mono); font-size: 12px; outline: none; }
+.ac-custom-row input:focus { border-color: rgba(34, 217, 126, .6); box-shadow: 0 0 0 3px rgba(34, 217, 126, .12); }
+.ac-custom-row .btn { flex: 0 0 auto; height: 38px; padding: 0 14px; font-size: 12px; }
+.field-err { min-height: 16px; margin: 6px 0 0; font-size: 11px; color: #FF7A7A; }
