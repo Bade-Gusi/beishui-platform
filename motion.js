@@ -7,6 +7,113 @@
 
   var html = doc.documentElement;
   var body = doc.body;
+
+  // 仅主站采用轻量交互；大厅保留原有 BSPMotion 接口与初始化路径。
+  if (body && body.hasAttribute('data-site')) {
+    if (body.dataset.site !== 'home') initPortal();
+    return;
+  }
+
+  function initPortal() {
+    const toast = doc.getElementById('toast');
+    const nav = doc.querySelectorAll('nav [aria-controls]');
+    const topButton = doc.getElementById('btt');
+    let toastTimer;
+    global.nt = function (message) {
+      const text = String(message).replace(/^(?:\s*\[背水平台\]\s*)+/, '');
+      toast.textContent = '[背水平台] ' + text;
+      toast.classList.add('sh');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('sh');
+        toast.textContent = '';
+      }, 3500);
+    };
+
+    global.cp = async function (el) {
+      const address = el.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(address);
+        } else {
+          const range = doc.createRange();
+          range.selectNodeContents(el);
+          const selection = global.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          if (!doc.execCommand('copy')) throw new Error('copy');
+          selection.removeAllRanges();
+        }
+        global.nt('已复制服务器地址：' + address);
+      } catch {
+        global.nt('复制失败，请手动复制：' + address);
+      }
+    };
+
+    function updateTop() {
+      const visible = global.scrollY > 400;
+      if (topButton.hidden === !visible) return;
+      topButton.hidden = !visible;
+      topButton.classList.toggle('sh', visible);
+    }
+    global.addEventListener('scroll', updateTop, {passive:true});
+    updateTop();
+    topButton.onclick = () => {
+      doc.querySelector('nav .act').focus({preventScroll:true});
+      global.scrollTo({top:0, behavior:'auto'});
+    };
+
+    global.sw = function (id) {
+      const next = doc.getElementById('p-' + id);
+      if (!next) return;
+      doc.querySelector('.page.act').classList.remove('act');
+      next.classList.add('act');
+      nav.forEach(link => {
+        const active = link.getAttribute('aria-controls') === next.id;
+        link.classList.toggle('act', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      const heading = next.querySelector('h1,h2');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+      }
+      global.scrollTo({top:0,behavior:'instant'});
+      doc.dispatchEvent(new Event('sitepagechange'));
+    };
+
+    function expand(header, open) {
+      header.setAttribute('aria-expanded', String(open));
+      header.closest('.cl-i').classList.toggle('op', open);
+      header.nextElementSibling.hidden = !open;
+    }
+    doc.querySelectorAll('.ct[data-to]').forEach(el => { el.textContent = el.dataset.to; });
+    doc.querySelectorAll('.cl-h').forEach((header, i) => {
+      header.nextElementSibling.id = 'log-' + i;
+      header.setAttribute('aria-controls', 'log-' + i);
+      expand(header, i === 0);
+    });
+    global.t = function (header) {
+      const current = doc.querySelector('.cl-i.op .cl-h');
+      if (current) expand(current, false);
+      if (current !== header) expand(header, true);
+    };
+
+    // 仅补齐没有原生键盘语义的控件，原生链接和按钮不重复触发。
+    doc.querySelectorAll('a[onclick]:not([href]), .cl-h, .ip[onclick]').forEach(control => {
+      control.tabIndex = 0;
+      control.setAttribute('role','button');
+      if (control.matches('.ip')) control.setAttribute('aria-label','复制服务器地址 ' + control.textContent.trim());
+      control.addEventListener('keydown', event => {
+        if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) control.click();
+      });
+    });
+    doc.querySelectorAll('a[href="#"][onclick]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+  }
   var reduce = global.matchMedia
     ? global.matchMedia("(prefers-reduced-motion: reduce)").matches
     : false;

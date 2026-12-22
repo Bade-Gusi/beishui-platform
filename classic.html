@@ -480,18 +480,42 @@ footer .ver{font-size:10px;color:var(--text3);opacity:.4;margin-top:4px;letter-s
 .btt.sh{opacity:1;transform:translateY(0);pointer-events:auto}
 .btt:hover{border-color:var(--primary);color:var(--primary)}
 
-/* Floating Particles */
-#pts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.pt{
-  position:absolute;border-radius:50%;
-  background:var(--primary);opacity:0;
-  animation:ptf linear infinite;
+/* 经典版：短标题、版本入口与主要操作分层 */
+:root{--text3:#9BAEA4}
+nav{position:sticky;height:auto;min-height:60px}
+.page{padding-top:0}
+.nav-brand{color:var(--primary);font-size:16px;letter-spacing:.08em}
+.nav-links a,.nav-actions a{display:flex;align-items:center;justify-content:center;min-height:42px;white-space:nowrap}
+.hero{padding-block:clamp(28px,5vw,60px) 28px}
+.hero h1{line-height:1.4;font-size:clamp(24px,6.8vw,46px)}
+.hero-p{margin:0 auto 6px;text-wrap:balance}
+.hero-sub{display:block;max-width:680px;margin:0 auto 8px;padding:8px;line-height:1.75;text-wrap:balance}
+.hero-sub strong{color:var(--primary);margin-right:6px}
+.hero-sub:hover{color:var(--text)}
+.hero .bsp-motto{margin:10px auto 22px}
+.acts .btn{min-height:46px;justify-content:center;font-size:14px}
+#p-home .sec{padding-top:12px}
+@media(max-width:980px){
+  .nav-brand,.nav-actions .btn-p,.nav-new{display:none}
+  nav{padding:4px 10px}
+  .nav-inner{display:grid;grid-template-columns:1fr auto;gap:6px}
+  .nav-center{display:contents}
+  .nav-links{justify-content:space-between}
+  .nav-links a,.nav-actions .nav-switch{font-size:13px;padding:4px 7px}
 }
-@keyframes ptf{
-  0%{transform:translateY(100vh) scale(0);opacity:0}
-  5%{opacity:0.06}
-  90%{opacity:0.04}
-  100%{transform:translateY(-5vh) scale(1);opacity:0}
+@media(max-width:680px){
+  .hero{width:100%;min-width:0;overflow:hidden;contain:paint}
+  .hero h1{display:block;width:100%;max-width:100%;overflow-wrap:anywhere;word-break:break-all;white-space:normal}
+  .nav-inner{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  .nav-links{display:contents}
+  .nav-actions .nav-switch,.nav-links a{width:100%;padding:0 2px;font-size:clamp(12px,3.55vw,14px)}
+  .nav-actions .nav-switch{font-size:12px}
+  .acts{display:grid;grid-template-columns:1fr 1fr;max-width:400px;margin:auto}
+  .acts .btn{padding:10px}
+  .acts .btn:nth-child(2){grid-column:1/-1;grid-row:2}
+  .hero-p{font-size:14px}
+  .hero-sub strong{display:block;margin:0}
+  .sec{padding:24px 14px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -509,23 +533,19 @@ footer .ver{font-size:10px;color:var(--text3);opacity:.4;margin-top:4px;letter-s
 <link rel="stylesheet" href="bsp-anim.css">
 <link rel="stylesheet" href="motion.css?v=2">
 </head>
-<body data-motion="full">
+<body data-site="classic">
 
-
-
-<!-- ===== Navigation ===== -->
-<div id="pts"></div>
-<nav>
+<nav aria-label="经典版主导航">
   <div class="nav-inner">
     <div class="nav-center">
-      <span class="nav-brand">背水工作室旗下的高性能服务器群组</span>
+      <span class="nav-brand">背水对战平台</span>
       <div class="nav-links">
-        <a class="act" onclick="sw('home')">平台</a>
-        <a onclick="sw('games')">游戏</a>
-        <a onclick="sw('cmds')">命令</a>
-        <a onclick="sw('cl')">更新日志</a>
-        <a onclick="sw('sp')">赞助</a>
-        <a onclick="sw('demo')">Demo</a>
+        <a class="act" aria-current="page" aria-controls="p-home" onclick="sw('home')">平台</a>
+        <a aria-controls="p-games" onclick="sw('games')">游戏</a>
+        <a aria-controls="p-cmds" onclick="sw('cmds')">命令</a>
+        <a aria-controls="p-cl" onclick="sw('cl')">更新日志</a>
+        <a aria-controls="p-sp" onclick="sw('sp')">赞助</a>
+        <a aria-controls="p-demo" onclick="sw('demo')">Demo</a>
         <a class="nav-community" href="room/" target="_blank" rel="noopener">进服大厅<span class="nav-new">NEW</span></a>
       </div>
     </div>
@@ -541,8 +561,8 @@ footer .ver{font-size:10px;color:var(--text3);opacity:.4;margin-top:4px;letter-s
   <div class="hero">
     <h1 class="he" style="transition-delay:.1s">我们始终坚持，<br>您每一个 <span class="hl">Tick</span> 的操作<br>都应该被值得看到</h1>
     <div class="hero-divider he" style="transition-delay:.18s" aria-hidden="true"></div>
-    <div class="hero-sub he" style="transition-delay:.22s">1w+ 自研代码插件 · 助力电竞赛事 · 总版本号 V2.14.0 | 进服大厅反作弊守护联动 · 人机校验 · 安全加固</div>
-    <p class="hero-p he" style="transition-delay:.28s">基于高性能服务器架构的电竞对战平台。自研代码插件体系，持续优化中的对局体验。</p>
+    <p class="hero-p">背水对战平台 · 高性能对战服务器，1w+ 自研代码插件助力电竞赛事</p>
+    <a class="hero-sub" onclick="sw('cl')"><strong>总版本号 V2.15.0</strong> CS2 插件优化 · 官网体验优化 · 进服大厅安全加固 ›</a>
     <div class="bsp-motto bsp-motto--pill he" style="transition-delay:.32s">
       <span class="bsp-motto-kicker">平台理念</span>
       <span class="bsp-motto-text">我们致力于打造一个<em>人人为我，我为人人</em>的平台！</span>
@@ -602,7 +622,7 @@ footer .ver{font-size:10px;color:var(--text3);opacity:.4;margin-top:4px;letter-s
     <div class="sec-hd rv"><h2>游戏列表</h2><p>下方将展示服务器全部已完成部署的游戏列表</p></div>
 
     <div class="noti rv rv-d1">
-      <span>IPV4地址几乎不会改变，但为避免DDOS意外，请收藏本网站或关注群内官方通知。公益服务器免费试用，性能相同。公益服务器统一使用辽宁联通IPV4地址转发，购买服务器后如需使用其它地区服务器请告知。公益服务器默认为休眠状态，无法直接链接，如需使用请联系管理。</span>
+      <span>[背水平台] IPV4地址几乎不会改变，但为避免DDOS意外，请收藏本网站或关注群内官方通知。公益服务器免费试用，性能相同。公益服务器统一使用辽宁联通IPV4地址转发，购买服务器后如需使用其它地区服务器请告知。公益服务器默认为休眠状态，无法直接链接，如需使用请联系管理。</span>
     </div>
 
     <div class="gl">
@@ -670,8 +690,17 @@ footer .ver{font-size:10px;color:var(--text3);opacity:.4;margin-top:4px;letter-s
 <!-- ===== 更新日志 ===== -->
 <div class="page" id="p-cl">
   <div class="sec">
-    <div class="sec-hd rv"><h2>更新日志</h2><p>总版本号 V2.14.0 · 进服大厅反作弊守护联动 · 人机校验 · 安全加固</p></div>
+    <div class="sec-hd rv"><h2>更新日志</h2><p>总版本号 V2.15.0 · CS2 插件优化 · 官网体验优化 · 进服大厅安全加固</p></div>
     <div class="cl">
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.22</span><span class="cl-v">V2.15.0</span><span class="cl-t">优化</span><span class="cl-tt">CS2 插件优化 + 官网体验更新 + 进服大厅安全加固</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年12月22日更新内容】背水对战平台 &amp; CS2[总版本号 V2.15.0]</b><br><br>
+1.【优化】「CS2 服务端插件」本地优化举报、投票、发刀、战报、C4 倒计时、会员、公告及反作弊逻辑，减少不必要的重复任务与主线程阻塞；除 MatchZy 外的 8 款 DLL 已整理到本地交付包，投票系统仍有隔离测试未通过项，先留待复核！<br>
+2.【优化】「进服大厅」完善配置失败重试、端口校验、弹窗键盘操作和小屏布局，异常时不再误放行，手机上也更顺手！<br>
+3.【优化】「官网三版」调整手机导航、键盘操作和政务版轮播，支持暂停与减少动态效果，省掉不必要的持续动画！<br>
+4.【安全】「客户端分发」本次只同步官网页面与更新日志，客户端安装包、下载地址和完整性信息保持原样，不会把未混淆候选包当正式版发出去！<br>
+5.【调整】「服务器部署」插件 DLL 仅作本地交付，未连接或更新 CS2 服务器；MatchZy 保持原样，需复核的项目先不冒进！<br>
+6.【调整】总版本号升级至 V2.15.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
         <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.20</span><span class="cl-v">V2.14.0</span><span class="cl-t">安全</span><span class="cl-tt">进服大厅反作弊守护联动 + 人机校验 + 安全加固</span><span class="cl-a">▸</span></div><div class="cl-b">
 <b>【2026年12月20日更新内容】背水对战平台 &amp; CS2[总版本号 V2.14.0]</b><br><br>
 1.【新增】「进服大厅反作弊守护」进服大厅新增反作弊守护卡片，实时显示当前在线守护人数，进服前先过守护这一关！<br>
@@ -1151,7 +1180,7 @@ A：从你完全连接成功开始，到断开连接为止。<br><br>
       <a class="sp gd rv rv-d2" href="https://afdian.com/a/Bade-Gusi" target="_blank">赞助链接</a>
       <a class="sp rv rv-d3" href="https://hsfaka.cn/shop/BSP" target="_blank">赞助榜</a>
       <a class="sp rv rv-d4" href="#" onclick="sw('cl')">更新日志</a>
-      <a class="sp rv rv-d5" href="#">延迟测试</a>
+      <a class="sp rv rv-d5" onclick="nt('延迟参考：省内 20ms+、中部 50ms+、广州 65ms+、新疆 85ms+')">延迟测试</a>
     </div>
     <div class="block rv" style="text-align:center">
       QQ：<strong style="color:var(--primary);font-size:17px;font-family:var(--font-mono)">2994938720</strong><br>
@@ -1241,111 +1270,8 @@ A：从你完全连接成功开始，到断开连接为止。<br><br>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-<button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
-
-<script>
-/* ========== Toast Notification ========== */
-let tt;
-function nt(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('sh');
-  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('sh'),3000);
-}
-
-/* ========== Page switching with transitions ========== */
-function sw(id) {
-  const current = document.querySelector('.page.act');
-  const next = document.getElementById('p-' + id);
-  if (current === next) return;
-
-  current.classList.remove('act', 'enter');
-  current.classList.add('exit');
-  current.style.display = 'none';
-
-  next.style.display = 'block';
-  next.classList.remove('exit');
-  next.classList.add('act');
-  void next.offsetWidth;
-  next.classList.add('enter');
-
-  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('act'));
-  const ls = ['home','games','cmds','cl','sp','demo'];
-  const i = ls.indexOf(id);
-  if (i >= 0) document.querySelectorAll('.nav-links a')[i].classList.add('act');
-
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-/* ========== Accordion (Changelog) ========== */
-function t(h) {
-  const i = h.closest('.cl-i');
-  const op = i.classList.contains('op');
-  document.querySelectorAll('.cl-i.op').forEach(e => e.classList.remove('op'));
-  if (!op) i.classList.add('op');
-}
-
-/* ========== Copy IP ========== */
-function cp(el) {
-  const ip = el.textContent.trim();
-  navigator.clipboard.writeText(ip).then(() => {
-    const o = el.textContent;
-    el.textContent = '已复制';
-    el.style.color = 'var(--primary)';
-    setTimeout(() => {
-      el.textContent = o;
-      el.style.color = '';
-    }, 900);
-  });
-}
-
-/* ========== Scroll Reveal + Counter ========== */
-function animateCounter(el) {
-  const target = parseInt(el.getAttribute('data-to'), 10);
-  if (isNaN(target) || target <= 0) return;
-  const duration = 1200;
-  const start = performance.now();
-  function tick(now) {
-    const p = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(eased * target);
-    if (p < 1) requestAnimationFrame(tick);
-    else el.textContent = target;
-  }
-  requestAnimationFrame(tick);
-}
-
-const ro = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('in');
-      if (entry.target.classList.contains('rv')) {
-        entry.target.querySelectorAll('.ct[data-to]').forEach(animateCounter);
-      }
-      ro.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.rv').forEach(el => ro.observe(el));
-  document.querySelectorAll('.he:not(.in)').forEach(el => el.classList.add('in'));
-  // Floating particles
-  (function(){
-    const c=document.getElementById('pts');if(!c)return;
-    for(let i=0;i<16;i++){
-      const p=document.createElement('div');p.className='pt';
-      const s=2+Math.random()*3;
-      p.style.cssText='left:'+(Math.random()*100)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(18+Math.random()*24)+'s;animation-delay:'+(Math.random()*20)+'s';
-      c.appendChild(p);
-    }
-  })();
-  // Back to top
-  window.addEventListener('scroll',()=>{document.getElementById('btt').classList.toggle('sh',window.scrollY>400)},{passive:true});
-  // Auto-open latest changelog
-  const fc=document.querySelector('.cl-i');if(fc)fc.classList.add('op');
-});
-</script>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<button class="btt" id="btt" hidden aria-label="回到顶部">↑</button>
   <script src="bsp-anim.js" defer></script>
   <script src="motion.js" defer></script>
 </body>

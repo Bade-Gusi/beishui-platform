@@ -791,7 +791,9 @@
     if (!els.modalRoot) return;
     if (els.modalRoot.classList.contains('is-closing')) return;
 
+    var closingId = state.dialogId;
     var finish = function () {
+      if (closingId !== state.dialogId) return;
       els.modalRoot.classList.remove('is-closing');
       els.modalRoot.innerHTML = '';
       state.pendingJoin = null;
@@ -818,20 +820,21 @@
   }
 
   function openModal(html, size) {
-    state.lastFocus = document.activeElement;
+    state.dialogId = (state.dialogId || 0) + 1;
+    if (!els.modalRoot.innerHTML) state.lastFocus = document.activeElement;
     els.modalRoot.classList.remove('is-closing');
     els.modalRoot.innerHTML =
       '<div class="modal-backdrop" data-modal-backdrop>' +
         '<div class="modal ' + (size || '') + '" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' + html + '</div>' +
       '</div>';
-    var first = els.modalRoot.querySelector('.modal-body input, .modal-body select, .modal-body textarea') ||
+    var first = els.modalRoot.querySelector('.ac-entry, .modal-body input, .modal-body select, .modal-body textarea') ||
       els.modalRoot.querySelector('.modal-close');
-    if (first) setTimeout(function () { first.focus(); }, 60);
+    if (first) first.focus();
     motionRefresh();
   }
 
   function modalHead(title, sub) {
-    return '<div class="modal-head"><div><h2 id="modalTitle">' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' +
+    return '<div class="modal-head"><div><h2 id="modalTitle">[<strong class="brand-name">背水平台</strong>] ' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' +
       '<button class="modal-close" data-action="close" aria-label="关闭">' + icon('x') + '</button></div>';
   }
 
@@ -1104,7 +1107,7 @@
         '<ol class="guide-list">' +
           '<li><b>准备 Steam 与 CS2</b><span>确认 Steam 已登录，并已安装 Counter-Strike 2。服务器使用 Steam 账号，不需要额外注册。</span></li>' +
           '<li><b>选择服务器</b><span>在首屏选择标有「推荐」的节点，或点击「浏览全部服务器」按模式、人数和延迟挑选。</span></li>' +
-          '<li><b>点击进入服务器</b><span>本地服务运行时将直接启动 CS2；未运行时自动回退到 Steam 协议。首次加载地图可能需要几十秒，请耐心等待。</span></li>' +
+          '<li><b>点击进入服务器</b><span>守护开启时请先选择入口，由反作弊客户端启动 CS2。若没有打开客户端，请手动重试。首次加载地图可能需要几十秒，请耐心等待。</span></li>' +
           '<li><b>连接失败怎么办</b><span>先重试一次；仍失败时检查加速器、网络与服务器是否满员。也可以复制下方 connect 指令，在游戏控制台手动连接。</span></li>' +
         '</ol>' +
         '<div class="guide-cmd">' +
@@ -1345,18 +1348,29 @@
 
   // 点击进服时同步唤起本地「背水反作弊」客户端（注册了 bspac:// 协议），
   // 客户端会自动开启守护并把 SteamID + 目标服务器随心跳上报。
-  function showAcFallback() {
+  function showAcFallback(s, password, acEntry) {
     var el = document.getElementById('acFallback');
-    if (!el) return;
+    var steam = document.getElementById('acSteam');
     el.hidden = false;
-    clearTimeout(showAcFallback._t);
-    showAcFallback._t = setTimeout(function () { el.hidden = true; }, 20000);
-    // 仅在提示条里显示下载按钮，必须玩家自己点击才会开始下载，不自动下载（避免消耗流量）
+    document.getElementById('acTarget').textContent = s.name || s.address;
+    document.getElementById('acRetry').onclick = function () {
+      if (state.acOn === true) wakeAntiCheat(s, password, acEntry);
+    };
+    steam.hidden = !state.acConfig || !!state.acConfig.required;
+    steam.onclick = function () {
+      if (el.hidden || !state.acConfig || state.acConfig.required) return;
+      closeAcFallback();
+      launchGame(s, password);
+    };
   }
 
-  function wakeAntiCheat(s, password, acEntry, done) {
-    var cb = typeof done === 'function' ? done : function () {};
-    if (state.acOn !== true) { cb(); return; }
+  function closeAcFallback() {
+    document.getElementById('acFallback').hidden = true;
+    document.getElementById('acRetry').onclick = null;
+    document.getElementById('acSteam').onclick = null;
+  }
+
+  function wakeAntiCheat(s, password, acEntry) {
     var qs = 'server=' + encodeURIComponent(s.id || '') +
       '&address=' + encodeURIComponent(s.address || '') +
       '&name=' + encodeURIComponent(s.name || '');
@@ -1370,29 +1384,14 @@
     if (hb && /^[A-Za-z0-9.-]+:[0-9]{1,5}$/.test(hb)) qs += '&hb=' + encodeURIComponent(hb);
     var uri = 'bspac://join?' + qs;
 
-    // 粗略判断本机是否装/拉起了反作弊：拉起外部程序时浏览器窗口通常会失焦；
-    // 若 1.2 秒内完全没失焦，说明可能没装，直接弹出轻量版下载提示（不阻断进服）。
-    var blurred = false;
-    var onBlur = function () { blurred = true; };
-    try { window.addEventListener('blur', onBlur); } catch (e) { /* ignore */ }
-
-    try {
-      var a = document.createElement('a');
-      a.href = uri;
-      a.rel = 'noopener';
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      toast('正在唤起本地反作弊客户端…', 'ok');
-    } catch (e) { /* 未安装客户端时不影响后续进服 */ }
-
-    // 浏览器处理自定义协议需要一点时间，稍后继续原有的 CS2 启动流程
-    setTimeout(function () {
-      try { window.removeEventListener('blur', onBlur); } catch (e) { /* ignore */ }
-      cb(blurred);
-      if (state.acOn === true && !blurred) showAcFallback();
-    }, 1200);
+    var a = document.createElement('a');
+    a.href = uri;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); }
+    catch (e) { toast('无法打开客户端，请检查安装及协议设置。', 'error'); }
+    finally { a.remove(); }
   }
 
   function getAcEntries(s) {
@@ -1406,6 +1405,7 @@
   }
 
   function openAcEntryChooser(s, password) {
+    if (state.acOn !== true) { launch(s, password, { endpoint: '' }); return; }
     var list = getAcEntries(s);
     if (!list.length) { launch(s, password, { endpoint: '' }); return; }
     state.acLaunchCtx = { id: s.id, password: password || '' };
@@ -1442,24 +1442,21 @@
       toast('服务器地址无效，请先在数据设置中修正', 'error');
       return;
     }
+    closeAcFallback();
+    if (state.acOn === false) { launchGame(s, password); return; }
+    if (state.acOn !== true) {
+      toast('尚未读取进服设置，请重新读取后再进服。', 'warn');
+      return;
+    }
     if (!acEntry) { openAcEntryChooser(s, password); return; }
+    showAcFallback(s, password, acEntry);
+    wakeAntiCheat(s, password, acEntry);
+  }
 
-    var uri = buildSteamUri(s, password);
-    toast('正在准备反作弊并启动 CS2…');
-
-    wakeAntiCheat(s, password, acEntry, function (clientLaunched) {
-      // 本地反作弊客户端被成功唤起时，由客户端负责启动 Steam 并连接服务器，避免两个外部协议同时弹出被浏览器拦截
-      if (clientLaunched === true) {
-        toast('已交由本地反作弊启动游戏并连接服务器…', 'ok');
-        return;
-      }
-      directLaunch(s, password).then(function (ok) {
-        if (ok) {
-          toast('CS2 已启动，正在连接服务器…', 'ok');
-          return;
-        }
-        fallbackLaunch(uri, s, password);
-      });
+  function launchGame(s, password) {
+    directLaunch(s, password).then(function (ok) {
+      if (ok) toast('CS2 已启动，正在连接服务器…', 'ok');
+      else fallbackLaunch(buildSteamUri(s, password), s, password);
     });
   }
 
@@ -1482,13 +1479,13 @@
         }
         if (els.asideLaunchMode) {
           els.asideLaunchMode.textContent = state.localLaunch
-            ? '本地直连已就绪，点击即可启动 CS2。'
-            : 'Steam 协议模式，点击后将唤起 Steam。';
+            ? '直接进服方式：本地服务已就绪。'
+            : '直接进服方式：Steam 协议。';
         }
       })
       .catch(function () {
         state.localLaunch = null;
-        if (els.asideLaunchMode) els.asideLaunchMode.textContent = 'Steam 协议模式，点击后将唤起 Steam。';
+        if (els.asideLaunchMode) els.asideLaunchMode.textContent = '直接进服方式：Steam 协议。';
       })
       .finally(function () { if (timer) clearTimeout(timer); });
   }
@@ -1687,7 +1684,8 @@
     if (!els.toastRoot) return;
     var node = document.createElement('div');
     node.className = 'toast' + (type === 'error' ? ' is-error' : type === 'warn' ? ' is-warn' : '');
-    node.innerHTML = icon(type === 'error' ? 'alert' : type === 'warn' ? 'info' : 'check') + '<span>' + esc(message) + '</span>';
+    node.innerHTML = icon(type === 'error' ? 'alert' : type === 'warn' ? 'info' : 'check') +
+      '<span>[<strong class="brand-name">背水平台</strong>] ' + esc(String(message).replace(/^\[背水平台\]\s*/, '')) + '</span>';
     els.toastRoot.appendChild(node);
     setTimeout(function () {
       node.classList.add('is-out');
@@ -1745,6 +1743,7 @@
         if (act === 'join') { requestJoin(id); return; }
         if (act === 'ac-entry') {
           var ctx = state.acLaunchCtx;
+          if (state.acOn !== true) { closeModal(); state.acLaunchCtx = null; if (ctx) { var current = findServer(ctx.id); if (current) launch(current, ctx.password || current.password || ''); } return; }
           var srv = ctx && findServer(ctx.id);
           var chosen = { endpoint: action.getAttribute('data-entry') || '' };
           closeModal();
@@ -1809,13 +1808,14 @@
         var inp = form.querySelector('[name="ac-entry"]');
         var ep = inp ? String(inp.value || '').trim() : '';
         var errEl = form.querySelector('.field-err');
-        if (!/^[A-Za-z0-9.-]+:[0-9]{1,5}$/.test(ep)) {
-          if (errEl) errEl.textContent = '格式应为 host:port，例如 frp-act.com:18459';
+        if (!isValidAddress(ep) || ep.includes('_')) {
+          if (errEl) errEl.textContent = '[背水平台] 请填写主机名:端口，端口范围为 1–65535。';
           if (inp) inp.focus();
           return;
         }
         try { localStorage.setItem('bsp-room.ac-entry.v1', ep); } catch (e2) { /* ignore */ }
         var cctx = state.acLaunchCtx;
+        if (state.acOn !== true) { closeModal(); state.acLaunchCtx = null; if (cctx) { var currentServer = findServer(cctx.id); if (currentServer) launch(currentServer, cctx.password || currentServer.password || ''); } return; }
         var csrv = cctx && findServer(cctx.id);
         closeModal();
         state.acLaunchCtx = null;
@@ -1851,10 +1851,26 @@
     if (els.refreshBtn) {
       els.refreshBtn.addEventListener('click', function () { refresh(true); });
     }
+    if (els.retryPolicy) els.retryPolicy.addEventListener('click', function () {
+      els.retryPolicy.disabled = true;
+      els.launchPolicy.textContent = '正在重新读取进服设置…';
+      fetchAcConfig().finally(function () { els.retryPolicy.disabled = false; });
+    });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        if (els.modalRoot && els.modalRoot.innerHTML) closeModal();
+      var dialog = els.modalRoot && els.modalRoot.querySelector('.modal');
+      if (dialog) {
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Tab') {
+          var controls = Array.from(dialog.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex]'))
+            .filter(function (el) { return el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length; });
+          var first = controls[0], last = controls[controls.length - 1];
+          if (!dialog.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+            e.preventDefault();
+            if (first) (e.shiftKey ? last : first).focus();
+          }
+        }
+        return;
       }
       var tag = (document.activeElement && document.activeElement.tagName) || '';
       var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -1894,11 +1910,15 @@
 
   function fetchAcConfig() {
     // 加时间戳绕过 GitHub Pages / 浏览器缓存，保证开关改动能尽快生效
-    return fetch(AC_CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store' })
+    if (state.acRequest) return state.acRequest;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timeout = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    var request = fetch(AC_CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .then(function (cfg) {
-        state.acConfig = cfg || {};
-        state.acOn = state.acConfig.enabled !== false;
+        if (!cfg || typeof cfg.enabled !== 'boolean' || (cfg.enabled && typeof cfg.required !== 'boolean')) throw new Error('无效的进服设置');
+        state.acConfig = cfg;
+        state.acOn = cfg.enabled;
         state.acStats = null;
         renderAc();
         fetchAcStatus();
@@ -1908,7 +1928,13 @@
         state.acOn = null;
         state.acStats = null;
         renderAc();
+      })
+      .finally(function () {
+        if (timeout) clearTimeout(timeout);
+        if (state.acRequest === request) state.acRequest = null;
       });
+    state.acRequest = request;
+    return request;
   }
 
   function fetchAcStatus() {
@@ -1932,6 +1958,13 @@
     var card = els.acCard;
     if (!card) return;
     var on = state.acOn;
+    if (els.launchPolicy) {
+      els.launchPolicy.textContent = on === null ? '未能读取进服设置，请检查网络后重试。'
+        : on === false ? '守护未开启，可直接进服。'
+        : state.acConfig.required ? '本服需使用反作弊客户端，请选择入口并允许打开客户端。'
+        : '可通过反作弊客户端进服；未能启动时也可选择直接进服。';
+    }
+    if (els.retryPolicy) els.retryPolicy.hidden = on !== null;
     card.classList.toggle('is-on', on === true);
     card.classList.toggle('is-off', on === false);
     card.classList.toggle('is-unknown', on === null);
@@ -1948,20 +1981,34 @@
           ? '进服前开启背水反作弊客户端，心跳会自动同步到大厅。'
           : (on === false ? '管理员暂未开启反作弊守护，当前进服无需客户端。' : '请检查网络后刷新页面重试。');
       }
-      els.acNote.textContent = note;
+      els.acNote.textContent = '[背水平台] ' + note.replace(/^(?:\[背水平台\]\s*)+/, '');
     }
     if (els.acOnline) {
       els.acOnline.textContent = on === true
         ? (state.acStats ? String(state.acStats.online) + ' 人' : '由游戏服统计')
         : '—';
     }
-    if (els.acDownload) {
-      var url = state.acConfig && String(state.acConfig.downloadUrl || '').trim();
-      if (url) { els.acDownload.href = url; els.acDownload.hidden = false; }
-      else { els.acDownload.hidden = true; }
-    }
-    var fbDl = document.getElementById('acFallbackDownload');
-    if (fbDl && state.acConfig && state.acConfig.downloadUrl) fbDl.href = String(state.acConfig.downloadUrl);
+    var cfg = state.acConfig || {};
+    var url = String(cfg.downloadUrl || '').trim();
+    var hash = String(cfg.downloadSha256 || '');
+    var valid = /^https:\/\/[^\s]+$/i.test(url) && /^[a-f0-9]{64}$/i.test(hash) &&
+      cfg.latestVersion && Number.isSafeInteger(cfg.downloadSize) && cfg.downloadSize > 0;
+    var info = valid ? 'v' + cfg.latestVersion + ' · ' + Math.round(cfg.downloadSize / 1024) + ' KiB · 未签名' : '';
+    var packageInfo = document.getElementById('acPackage');
+    var fallbackInfo = document.getElementById('acFallbackPackage');
+    var hashText = document.getElementById('acHash');
+    if (packageInfo) packageInfo.textContent = info;
+    if (fallbackInfo) fallbackInfo.textContent = info;
+    if (hashText) hashText.textContent = valid ? hash : '';
+    [els.acDownload, document.getElementById('acFallbackDownload')].forEach(function (link) {
+      if (!link) return;
+      link.hidden = !valid;
+      if (valid) link.href = url;
+      else link.removeAttribute('href');
+    });
+    if (on !== true || !state.acConfig) closeAcFallback();
+    var steam = document.getElementById('acSteam');
+    if (steam) steam.hidden = on !== true || !state.acConfig || !!cfg.required;
   }
 
   function startAcPolling() {
@@ -2013,7 +2060,8 @@
       noticeBar: document.getElementById('noticeBar'),
       shortcutPrompt: document.getElementById('shortcutPrompt'),
       asideLaunchMode: document.getElementById('asideLaunchMode'),
-      launchHint: document.getElementById('launchHint'),
+      launchPolicy: document.getElementById('launchPolicy'),
+      retryPolicy: document.getElementById('retryPolicy'),
       main: document.querySelector('.main'),
       acCard: document.getElementById('acCard'),
       acBadge: document.getElementById('acBadge'),
@@ -2046,7 +2094,7 @@
     registerServiceWorker();
     checkLocalLaunch();
     startAcPolling();
-    if (els.acFallbackClose) els.acFallbackClose.addEventListener('click', function () { var el = document.getElementById('acFallback'); if (el) el.hidden = true; });
+    if (els.acFallbackClose) els.acFallbackClose.addEventListener('click', closeAcFallback);
     refresh(false);
   }
 

@@ -245,6 +245,9 @@
 .tool:nth-child(3) { animation-delay: .12s; }
 .tool:nth-child(4) { animation-delay: .18s; }
 .aside-card { animation: m-slide-right .7s var(--m-ease-out) backwards; }
+@media (max-width: 1100px) {
+  .aside-card { animation-name: m-fade-up; }
+}
 .aside-card:nth-child(2) { animation-delay: .08s; }
 .aside-card:nth-child(3) { animation-delay: .16s; }
 .acts .btn {

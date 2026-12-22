@@ -81,6 +81,9 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:36
 .hero p{font-size:14px;color:var(--text2);max-width:620px;margin:0 auto;line-height:1.9}
 
 /* 选择卡片 */
+.pick-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px;color:var(--text2);font-size:13px}
+.pick-title strong{color:var(--text);font-family:var(--font-serif);font-size:18px;letter-spacing:.04em}
+.pick-title span{font-family:var(--font-mono);font-size:11px;color:var(--text3)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .card{
   position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;
@@ -199,7 +202,10 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
   .qr-text b{font-size:15.5px}
 }
 @media(max-width:600px){
-  .hero h1{letter-spacing:.1em}
+  .pick-title{align-items:flex-start;gap:10px}
+  .pick-title strong{font-size:16px}
+  .pick-title span{font-size:10px;text-align:right}
+  .hero h1{letter-spacing:.1em;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
   .crest{width:76px;height:76px}
   footer{font-size:11.5px}
   .qr-icon{width:42px;height:42px;border-radius:11px}
@@ -219,13 +225,13 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
 <link rel="stylesheet" href="bsp-anim.css">
 <link rel="stylesheet" href="motion.css">
 </head>
-<body data-bsp-page-loader data-bsp-loader-msg="正在进入背水对战平台..." data-motion="full">
+<body data-site="home">
 
 
 
 <div class="topnote">
   <div class="l"><span class="dot"></span>背水工作室 · 高性能服务器统一布控中心</div>
-  <div class="r">BEISHUI · BSP · V2.14.0</div>
+  <div class="r">BEISHUI · BSP · V2.15.0</div>
 </div>
 
 <main class="wrap">
@@ -238,7 +244,6 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
       <span class="bsp-motto-kicker">平台理念</span>
       <span class="bsp-motto-text">我们致力于打造一个<em>人人为我，我为人人</em>的平台！</span>
     </p>
-    <p class="anim d3">请选择您偏好的浏览版本。两种版本内容完全一致，仅为界面风格不同，进入后可随时于顶部切换。</p>
   </div>
 
   <div class="quick-room anim d3">
@@ -247,7 +252,7 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
         <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m10 8 4 2.5-4 2.5Z"/></svg>
       </span>
       <span class="qr-text">
-        <span class="qr-tag">用户专用 · V2.14.0 已上线</span>
+        <span class="qr-tag">用户专用 · V2.15.0 已上线</span>
         <b>背水平台进服大厅</b>
         <small>首屏快速进服 · 服务器状态 · 桌面快捷方式</small>
       </span>
@@ -255,6 +260,7 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
     </a>
   </div>
 
+  <div class="pick-title"><strong>选择浏览版本</strong><span>内容相同，随时可切换</span></div>
   <div class="pick">
     <!-- 政务版 -->
     <a class="card gov anim d4" href="政务版.html" data-v="gov">
@@ -315,7 +321,7 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
 (function(){
   var last=null;
   try{last=localStorage.getItem('bsp_version')}catch(e){}
-  if(last){
+  if(last==='gov'||last==='cls'){
     var b=document.querySelector('.badge-last[data-last="'+last+'"]');
     if(b)b.hidden=false;
   }
@@ -326,9 +332,13 @@ footer .cp{color:rgba(217,45,74,.6);font-size:11px}
   });
   /* 键盘 1 / 2 / 3 快捷键 */
   document.addEventListener('keydown',function(e){
-    if(e.key==='1')location.href='政务版.html';
-    if(e.key==='2')location.href='经典版.html';
-    if(e.key==='3')window.open('room/','_blank','noopener');
+    if(e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if(e.target.isContentEditable || e.target.closest?.('input,textarea,select,[role="textbox"]')) return;
+    const selector={'1':'.card.gov','2':'.card.cls','3':'.quick-room a'}[e.key];
+    if(selector){
+      e.preventDefault();
+      document.querySelector(selector).click();
+    }
   });
 })();
 </script>

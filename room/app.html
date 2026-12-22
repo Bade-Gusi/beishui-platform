@@ -4,7 +4,7 @@
 <script>try{var t=JSON.parse(localStorage.getItem('bsp-site-gate.v2')||'null');if(!(t&&Number(t.exp)-60>Date.now()/1000)){location.replace('index.html');}}catch(e){location.replace('index.html');}</script>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0D1A12">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="assets/room.css">
 <link rel="stylesheet" href="assets/motion.css">
 </head>
-<body data-motion="full">
+<body data-motion="lite">
 <div class="aurora" aria-hidden="true"></div>
 
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -63,7 +63,7 @@
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-logo"><img data-src="assets/logo.png" alt="背水对战平台"></div>
+      <div class="brand-logo"><img src="assets/logo.png" alt="背水对战平台"></div>
       <div class="brand-text">
         <strong>背水对战平台</strong>
         <span>BEISHUI · AURORA</span>
@@ -98,7 +98,7 @@
     </div>
 
     <div class="sidebar-foot">
-      <div class="ver-chip"><span class="ver-dot"></span>V2.14.0 · AURORA</div>
+      <div class="ver-chip"><span class="ver-dot"></span>V2.15.0 · AURORA</div>
       <p id="launchMode">一键进服 · Steam 协议</p>
     </div>
   </aside>
@@ -134,9 +134,9 @@
       </div>
     </header>
 
-    <section class="notice-bar" id="noticeBar" data-notice-id="v2.14.0" aria-label="公告">
+    <section class="notice-bar" id="noticeBar" data-notice-id="v2.15.0" aria-label="公告">
       <span class="notice-tag"><svg><use href="#i-bell"/></svg>公告</span>
-      <p><b>V2.14.0 进服大厅反作弊守护上线</b><span>点击进服自动拉起本地反作弊、心跳绑定所选服务器；人机校验通过后才加载大厅，省流量更安全。</span></p>
+      <p><b>[背水平台] 进服大厅 · V2.15.0</b><span>如已打开客户端，请勿重复启动。下载需手动确认。</span></p>
       <a class="notice-link" href="../经典版.html" target="_blank" rel="noopener">查看更新日志<svg><use href="#i-chevron"/></svg></a>
       <button class="notice-close" data-action="dismissNotice" aria-label="关闭公告"><svg><use href="#i-x"/></svg></button>
     </section>
@@ -145,8 +145,8 @@
       <div class="launch-head">
         <div class="launch-copy">
           <div class="eyebrow">QUICK ENTRY</div>
-          <h2>选择服务器，直接进入游戏</h2>
-          <p>推荐节点已置顶。点击「快速进入」将启动 CS2 并连接推荐服务器。</p>
+          <h2>选择服务器</h2>
+          <p>快速进入推荐服，或在下方选择其他服务器。</p>
         </div>
         <div class="launch-actions">
           <button class="btn btn-primary btn-xl" id="quickJoinBtn" data-action="quickjoin">
@@ -172,7 +172,7 @@
           <div class="ls-item"><span>可用空位</span><b id="statSlots">—</b><small id="statSlotsSub">等待检测</small></div>
           <div class="ls-item"><span>我的收藏</span><b id="statFav">0</b><small>点击卡片星标收藏</small></div>
         </div>
-        <p class="launch-hint" id="launchHint"><svg><use href="#i-info"/></svg>本地服务运行时将直接启动 CS2；未运行时自动回退 Steam 协议。</p>
+        <p class="launch-hint" id="launchHint"><svg aria-hidden="true"><use href="#i-info"/></svg><span>[<strong class="brand-name">背水平台</strong>] <span id="launchPolicy">正在读取进服设置…</span></span><button type="button" class="link-btn" id="retryPolicy" hidden>重新读取</button></p>
       </div>
     </section>
 
@@ -194,7 +194,7 @@
       </button>
       <a class="tool" href="../经典版.html" target="_blank" rel="noopener">
         <span class="tool-icon"><svg><use href="#i-bolt"/></svg></span>
-        <span class="tool-text"><b>更新日志</b><small>V2.14.0 已发布</small></span>
+        <span class="tool-text"><b>更新日志</b><small>V2.15.0 已发布</small></span>
         <svg class="tool-arrow"><use href="#i-chevron"/></svg>
       </a>
     </section>
@@ -245,7 +245,7 @@
         <section class="aside-card">
           <div class="aside-title"><svg><use href="#i-signal"/></svg>连接方式</div>
           <p class="aside-mode" id="asideLaunchMode">正在检测本地服务…</p>
-          <p class="aside-note">本地服务运行时直接启动 CS2；公开页面自动使用 Steam 协议。若无法唤起 Steam，请复制连接指令手动进入。</p>
+          <p class="aside-note">守护开启时，请先选择入口并允许浏览器打开客户端。客户端未启动时可重试；非强制模式还可选择「直接进服」。</p>
         </section>
 
         <section class="aside-card ac-card is-unknown" id="acCard" aria-live="polite">
@@ -256,10 +256,17 @@
             <span class="ac-core"><svg><use href="#i-shield"/></svg></span>
           </div>
           <p class="ac-status" id="acStatus">正在加载…</p>
-          <p class="aside-note" id="acNote">进服前开启背水反作弊客户端，心跳会自动同步到大厅。</p>
+          <p class="aside-note" id="acNote">[背水平台] 守护开启时须允许浏览器打开客户端；未打开可重试。</p>
           <div class="ac-meta"><span><i></i>当前在线守护</span><b id="acOnline">—</b></div>
-          <a class="btn aside-btn" id="acDownload" href="#" target="_blank" rel="noopener" hidden><svg><use href="#i-download"/></svg>获取反作弊客户端</a>
-          <p class="aside-note" style="margin-top:8px">若 Windows 提示「已保护你的电脑」或「未知发布者」：点「更多信息」→「仍要运行」即可（客户端暂未购买代码签名证书，属正常提示）。</p>
+          <p class="aside-note" id="acPackage"></p>
+          <a class="btn aside-btn" id="acDownload" download hidden><svg><use href="#i-download"/></svg>下载反作弊客户端</a>
+          <p class="aside-note">Windows 10 / 11 x64 · 需 .NET Framework 4.8。此包未签名，遇系统警告请暂停并向管理员核实来源。</p>
+          <details class="aside-note ac-details">
+            <summary>文件校验、数据使用与卸载</summary>
+            SHA-256：<code id="acHash"></code>
+            <p>守护会检查 CS2 进程、模块和核心文件。客户端启动后，即使尚未进服，也可能向默认主服或所选入口发送心跳，含设备标识、SteamID、客户端版本与哈希、目标服务器、CS2 状态与进程号、模块数量及可疑和第三方模块列表、文件校验差异与基线状态。</p>
+            <p>首次安装需确认，开机自启默认关闭。可在客户端右上角「设置」更改协议、自启或卸载。升级前请退出旧版。</p>
+          </details>
         </section>
 
         <section class="aside-card">
@@ -275,7 +282,7 @@
         <span class="bsp-motto-kicker">平台理念</span>
         <span class="bsp-motto-text">我们致力于打造一个<em>人人为我，我为人人</em>的平台！</span>
       </p>
-      <p><svg><use href="#i-info"/></svg>背水平台用户专用进服大厅 · 本地服务运行时直接启动 CS2 并连接；未运行时自动回退到 Steam 协议。</p>
+      <p><svg><use href="#i-info"/></svg>背水平台用户专用进服大厅 · 请确认 Steam 已登录，并已安装 CS2。</p>
       <p class="foot-right">数据源：<span id="footSource">背水服务器配置</span> · <button class="link-btn" id="footSettings">本地设置</button> · <a class="foot-link" href="https://bade-gusi.github.io/beishui-platform/" target="_blank" rel="noopener">官网</a></p>
     </footer>
   </main>
@@ -284,7 +291,7 @@
 <div class="shortcut-prompt" id="shortcutPrompt" role="region" aria-label="创建桌面快捷方式" hidden>
   <div class="sp-icon"><svg><use href="#i-desktop"/></svg></div>
   <div class="sp-copy">
-    <b>把进服大厅放到桌面？</b>
+    <b>[背水平台] 把进服大厅放到桌面？</b>
     <p>同意后创建桌面快捷方式，下次可直接打开。仅创建快捷方式，不安装后台程序，不收集任何数据。</p>
   </div>
   <div class="sp-actions">
@@ -295,8 +302,12 @@
 </div>
 
 <div class="ac-fallback" id="acFallback" hidden>
-  <div class="ac-fallback-text"><b>没有自动唤起反作弊客户端？</b><span>可能本机尚未安装。点击右侧按钮手动下载（约 195 KB 单文件，无需安装 .NET）后重新点击进服即可。若提示「Windows 已保护你的电脑」，点「更多信息」→「仍要运行」。</span></div>
-  <a class="btn btn-primary ac-fallback-btn" id="acFallbackDownload" download href="https://bade-gusi.github.io/beishui-platform/download/BSPAntiCheat.exe" target="_blank" rel="noopener">确认下载</a>
+  <div class="ac-fallback-text" role="status"><b>[<strong class="brand-name">背水平台</strong>] 正在请求客户端连接「<span id="acTarget"></span>」</b>浏览器无法确认启动结果。已打开请勿重复操作；未打开可重试，未安装可手动下载。<span id="acFallbackPackage"></span></div>
+  <div class="ac-actions">
+    <button class="btn ac-fallback-btn" id="acRetry">重新唤起</button>
+    <button class="btn ac-fallback-btn" id="acSteam" hidden>直接进服</button>
+    <a class="btn btn-primary ac-fallback-btn" id="acFallbackDownload" download target="_blank" rel="noopener" hidden>确认下载</a>
+  </div>
   <button class="ac-fallback-close" id="acFallbackClose" aria-label="关闭">✕</button>
 </div>
 

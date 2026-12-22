@@ -106,8 +106,11 @@ a:hover{color:var(--accent)}
 .nav-switch:hover{background:#fff;color:var(--ink);border-color:#fff}
 @media(max-width:900px){
   .mainnav .wrap{padding:0 12px;flex-direction:column;align-items:stretch;gap:0}
-  .navlist{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
-  .navlist a{padding:0 14px;height:44px;font-size:13.5px}
+  .mainnav .nav-right{display:block!important}
+  .mainnav .nav-right .nav-switch{display:inline-flex!important;min-height:34px}
+  .navlist{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .navlist::-webkit-scrollbar{display:none}
+  .navlist a{flex:0 0 auto;white-space:nowrap;padding:0 14px;height:44px;font-size:13.5px}
   .navlist a.act::after{left:14px;right:14px}
   .nav-right{justify-content:flex-end;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}
   .nav-switch{height:28px}
@@ -149,8 +152,9 @@ a:hover{color:var(--accent)}
 .slide p{position:relative;margin-top:12px;font-size:14px;color:rgba(255,255,255,.82);max-width:640px;line-height:1.7}
 .slide .wm{position:absolute;right:36px;bottom:18px;font-family:var(--font-serif);font-size:120px;font-weight:700;color:rgba(255,255,255,.05);letter-spacing:.05em;pointer-events:none;line-height:1}
 .dots{position:absolute;right:40px;bottom:26px;display:flex;gap:9px;z-index:5}
-.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;transition:all .25s;border:1px solid rgba(255,255,255,.5)}
-.dots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.15)}
+.dots :is(i,button){width:11px;height:11px;padding:0;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer;transition:all .25s;border:1px solid rgba(255,255,255,.5);font-size:0}
+.dots :is(i,button)[aria-current="true"]{background:var(--accent);border-color:var(--accent);transform:scale(1.15)}
+.pause{position:absolute;right:48px;top:14px;z-index:6;padding:5px 9px;border:1px solid rgba(255,255,255,.45);border-radius:3px;background:rgba(0,0,0,.34);color:#fff;font:12px var(--font-sans);cursor:pointer}
 .arrows{position:absolute;inset:0;pointer-events:none;z-index:4}
 .arrows button{
   pointer-events:auto;position:absolute;top:50%;transform:translateY(-50%);
@@ -161,11 +165,16 @@ a:hover{color:var(--accent)}
 .arrows .pv{left:0;border-radius:0 var(--radius) var(--radius) 0}
 .arrows .nx{right:0;border-radius:var(--radius) 0 0 var(--radius)}
 @media(max-width:768px){
-  .slides{height:330px}
-  .slide{padding:26px 22px}
+  .slides{height:clamp(390px,118vw,500px)}
+  .slide{padding:22px 24px 68px}
+  .slide h2{font-size:clamp(22px,6vw,30px);overflow-wrap:anywhere}
+  .slide p{font-size:13px;line-height:1.75;overflow-wrap:anywhere}
   .slide .wm{display:none}
-  .dots{right:22px;bottom:16px}
+  .dots{right:16px;bottom:16px;left:58px;justify-content:flex-end}
   .arrows button{width:32px;height:52px}
+  .slides .pause{right:8px;top:8px}
+}
+@media(max-width:380px){.slides{height:460px}.slide{padding-inline:18px}.slide p{font-size:12px}.slide h2{font-size:21px}}
 }
 
 /* ================= 通用栏目标题 ================= */
@@ -333,7 +342,13 @@ tbody td:first-child{color:var(--ink);font-family:var(--font-mono);font-size:12.
 .gd span{padding:3px 10px;background:var(--bg-alt);border:1px solid var(--line);border-radius:var(--radius);font-size:11.5px;color:var(--text2);transition:all .2s}
 .gd span:hover{border-color:var(--accent);color:var(--accent)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:640px){.duo{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .duo{grid-template-columns:1fr}
+  .focus[style]{grid-template-columns:1fr!important}
+  .stats[style]{grid-template-columns:1fr!important}
+  .sec-hd{align-items:flex-start;flex-wrap:wrap}
+  .sec-hd .more{white-space:normal;line-height:1.6}
+}
 
 /* ================= 提示条 ================= */
 .noti{
@@ -453,7 +468,7 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
 <link rel="stylesheet" href="bsp-anim.css">
 <link rel="stylesheet" href="motion.css?v=2">
 </head>
-<body data-motion="lite">
+<body data-site="gov">
 
 
 
@@ -495,16 +510,16 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
 </header>
 
 <!-- ===== 主导航 ===== -->
-<nav class="mainnav">
+<nav class="mainnav" aria-label="政务版主导航">
   <div class="wrap">
     <div class="navlist">
-      <a class="act" onclick="sw('home',this)">首页</a>
-      <a onclick="sw('about',this)">平台概况</a>
-      <a onclick="sw('games',this)">对战平台</a>
-      <a onclick="sw('cmds',this)">命令速查</a>
-      <a onclick="sw('cl',this)">更新日志</a>
-      <a onclick="sw('sp',this)">赞助</a>
-      <a onclick="sw('demo',this)">Demo 下载</a>
+      <a class="act" aria-current="page" aria-controls="p-home" onclick="sw('home')">首页</a>
+      <a aria-controls="p-about" onclick="sw('about')">平台概况</a>
+      <a aria-controls="p-games" onclick="sw('games')">对战平台</a>
+      <a aria-controls="p-cmds" onclick="sw('cmds')">命令速查</a>
+      <a aria-controls="p-cl" onclick="sw('cl')">更新日志</a>
+      <a aria-controls="p-sp" onclick="sw('sp')">赞助</a>
+      <a aria-controls="p-demo" onclick="sw('demo')">Demo 下载</a>
       <a class="nav-community" href="room/" target="_blank" rel="noopener">进服大厅<span class="nav-new">NEW</span></a>
     </div>
     <div class="nav-right">
@@ -522,7 +537,7 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
       <div class="slides" id="slides">
         <div class="slide s1 on">
           <span class="tagline">正 式 发 布</span>
-          <h2>背水对战平台 V2.14.0<br>进服大厅反作弊守护联动 · 人机校验 · 安全加固</h2>
+          <h2>背水对战平台 V2.15.0<br>CS2 插件优化 · 官网体验优化 · 进服大厅安全加固</h2>
           <p>进服大厅上线「反作弊守护」：点击任意服务器自动唤起本地反作弊客户端，SteamID 与所选服务器实时心跳上报；全站进入前只需一次人机校验，令牌通行全站；未验证不预加载，省流量更安全；服务端限速、验签、防重放全面加固。</p>
           <span class="wm">背水</span>
         </div>
@@ -544,10 +559,11 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
           <p>1v1 单挑、发刀、举报、C4 倒计时、跳舞表情……摒弃千篇一律的体验，从原始出发。</p>
           <span class="wm">4000+</span>
         </div>
-        <div class="dots" id="dots"></div>
+        <div class="dots" id="dots" role="group" aria-label="选择轮播内容"></div>
         <div class="arrows">
-          <button class="pv" onclick="slideGo(-1)" aria-label="上一张">‹</button>
-          <button class="nx" onclick="slideGo(1)" aria-label="下一张">›</button>
+          <button class="pv" type="button" aria-label="上一张">‹</button>
+          <button class="nx" type="button" aria-label="下一张">›</button>
+          <button class="pause" type="button" aria-pressed="false">暂停轮播</button>
         </div>
       </div>
     </div>
@@ -561,13 +577,13 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
         <div class="focus-main rv">
           <div class="focus-img"><span class="badge">平台要闻</span><span class="glyph">BSP V2.14</span></div>
           <div class="focus-body">
-            <h3><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.14.0 发布：进服大厅反作弊守护联动、人机校验与安全加固</a></h3>
+            <h3><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.15.0 发布：CS2 插件优化与官网体验更新</a></h3>
             <p>大厅新增反作弊守护卡片，点击进服自动拉起本地客户端并上报心跳；全站一次人机校验（令牌通行全站）+ 未验证不预加载；心跳后端 Pages 限速、验签、防重放，客户端单文件混淆内置版本号。</p>
-            <div class="focus-meta"><span>2026.12.20</span><span>版本 V2.14.0</span><span>来源：背水工作室</span></div>
+            <div class="focus-meta"><span>2026.12.22</span><span>版本 V2.15.0</span><span>来源：背水工作室</span></div>
           </div>
         </div>
         <ul class="newslist rv rv-d2 m-stagger">
-          <li class="hot"><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.14.0 发布：进服大厅反作弊守护联动与安全加固</a><time>2026.12.20</time></li>
+          <li class="hot"><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.15.0 发布：CS2 插件优化与官网体验更新</a><time>2026.12.22</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.13.0 发布：背水反作弊服务端版上线与只踢不封</a><time>2026.12.20</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.12.0 发布：背水投票系统上线与投票流程简化</a><time>2026.12.11</time></li>
           <li><a onclick="sw('cl',document.querySelectorAll('.navlist a')[4])">背水对战平台 v2.11.0 发布：进服大厅改版与桌面快捷方式上线</a><time>2026.11.21</time></li>
@@ -594,10 +610,10 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
         <div class="rv">
           <div class="sec-hd"><h2>通知公告</h2><a class="more" onclick="sw('games',document.querySelectorAll('.navlist a')[2])">服务器状态 ›</a></div>
           <ul class="notice">
-            <li><span class="d">公告</span><a class="t" onclick="sw('games',document.querySelectorAll('.navlist a')[2])">IPV4 地址几乎不会改变，为避免 DDOS 意外，请收藏本站或关注群内通知</a></li>
-            <li><span class="d">赛事</span><a class="t" onclick="nt('赛事承办请联系 QQ 2994938720')">背水平台开放电竞赛事服务器代理，欢迎咨询承办</a></li>
-            <li><span class="d">提示</span><a class="t" onclick="sw('demo',document.querySelectorAll('.navlist a')[6])">全比赛 Demo 已上传夸克网盘与 123 云盘，可自助下载</a></li>
-            <li><span class="d">说明</span><a class="t" onclick="sw('about',document.querySelectorAll('.navlist a')[1])">公益服务器默认休眠，不支持直接连接，如需使用请联系管理</a></li>
+            <li><a class="t" onclick="sw('games')">[背水平台] IPV4 地址几乎不会改变，为避免 DDOS 意外，请收藏本站或关注群内通知</a><span class="d">公告</span></li>
+            <li><a class="t" onclick="nt('赛事承办请联系 QQ 2994938720')">[背水平台] 开放电竞赛事服务器代理，欢迎咨询承办</a><span class="d">赛事</span></li>
+            <li><a class="t" onclick="sw('demo')">[背水平台] 全比赛 Demo 已上传夸克网盘与 123 云盘，可自助下载</a><span class="d">提示</span></li>
+            <li><a class="t" onclick="sw('about')">[背水平台] 公益服务器默认休眠，不支持直接连接，如需使用请联系管理</a><span class="d">说明</span></li>
           </ul>
         </div>
         <div class="rv rv-d2">
@@ -697,7 +713,7 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
       <div class="sec-hd rv"><h2>游戏列表</h2><span class="more">下方展示服务器全部已完成部署的游戏</span></div>
 
       <div class="noti rv rv-d1">
-        <span><b>提示：</b>IPV4 地址几乎不会改变，但为避免 DDOS 意外，请收藏本网站或关注群内官方通知。公益服务器免费试用，性能相同。公益服务器统一使用辽宁联通 IPV4 地址转发，购买服务器后如需使用其它地区服务器请告知。公益服务器默认为休眠状态，无法直接链接，如需使用请联系管理。</span>
+        <span>[背水平台] <b>提示：</b>IPV4 地址几乎不会改变，但为避免 DDOS 意外，请收藏本网站或关注群内官方通知。公益服务器免费试用，性能相同。公益服务器统一使用辽宁联通 IPV4 地址转发，购买服务器后如需使用其它地区服务器请告知。公益服务器默认为休眠状态，无法直接链接，如需使用请联系管理。</span>
       </div>
 
       <div class="gl">
@@ -835,8 +851,17 @@ footer .wrap{display:flex;gap:36px;flex-wrap:wrap;justify-content:space-between}
 <div class="page" id="p-cl">
   <section class="sec">
     <div class="wrap">
-      <div class="sec-hd rv"><h2>更新日志</h2><span class="more">总版本号 V2.14.0 · 进服大厅反作弊守护联动 · 人机校验 · 安全加固</span></div>
+      <div class="sec-hd rv"><h2>更新日志</h2><span class="more">总版本号 V2.15.0 · CS2 插件优化 · 官网体验优化 · 进服大厅安全加固</span></div>
       <div class="cl">
+        <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.22</span><span class="cl-v">V2.15.0</span><span class="cl-t">优化</span><span class="cl-tt">CS2 插件优化 + 官网体验更新 + 进服大厅安全加固</span><span class="cl-a">▸</span></div><div class="cl-b">
+<b>【2026年12月22日更新内容】背水对战平台 &amp; CS2[总版本号 V2.15.0]</b><br><br>
+1.【优化】「CS2 服务端插件」本地优化举报、投票、发刀、战报、C4 倒计时、会员、公告及反作弊逻辑，减少不必要的重复任务与主线程阻塞；除 MatchZy 外的 8 款 DLL 已整理到本地交付包，投票系统仍有隔离测试未通过项，先留待复核！<br>
+2.【优化】「进服大厅」完善配置失败重试、端口校验、弹窗键盘操作和小屏布局，异常时不再误放行，手机上也更顺手！<br>
+3.【优化】「官网三版」调整手机导航、键盘操作和政务版轮播，支持暂停与减少动态效果，省掉不必要的持续动画！<br>
+4.【安全】「客户端分发」本次只同步官网页面与更新日志，客户端安装包、下载地址和完整性信息保持原样，不会把未混淆候选包当正式版发出去！<br>
+5.【调整】「服务器部署」插件 DLL 仅作本地交付，未连接或更新 CS2 服务器；MatchZy 保持原样，需复核的项目先不冒进！<br>
+6.【调整】总版本号升级至 V2.15.0，官网首页、经典版、政务版与进服大厅版本号同步更新。
+</div></div>
         <div class="cl-i rv rv-d1"><div class="cl-h" onclick="t(this)"><span class="cl-d">2026.12.20</span><span class="cl-v">V2.14.0</span><span class="cl-t">安全</span><span class="cl-tt">进服大厅反作弊守护联动 + 人机校验 + 安全加固</span><span class="cl-a">▸</span></div><div class="cl-b">
 <b>【2026年12月20日更新内容】背水对战平台 &amp; CS2[总版本号 V2.14.0]</b><br><br>
 1.【新增】「进服大厅反作弊守护」进服大厅新增反作弊守护卡片，实时显示当前在线守护人数，进服前先过守护这一关！<br>
@@ -1381,8 +1406,8 @@ Q：游戏时长怎么计算的？A：从你完全连接成功开始，到断开
   </div>
 </footer>
 
-<div class="toast" id="toast"></div>
-<button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<button class="btt" id="btt" hidden aria-label="回到顶部">↑</button>
 
 <script>
 /* ========== 日期 ========== */
@@ -1392,103 +1417,68 @@ Q：游戏时长怎么计算的？A：从你完全连接成功开始，到断开
   if(el) el.textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+w;
 })();
 
-/* ========== Toast ========== */
-var _tt;
-function nt(msg){
-  var t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('sh');
-  clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove('sh')},2600);
-}
-
-/* ========== 页面切换 ========== */
-function sw(id,el){
-  var cur=document.querySelector('.page.act');
-  var next=document.getElementById('p-'+id);
-  if(!next||cur===next)return;
-  if(cur)cur.classList.remove('act');
-  next.classList.add('act');
-  document.querySelectorAll('.navlist a').forEach(function(a){a.classList.remove('act')});
-  if(el) el.classList.add('act');
-  else{
-    var idx=['home','about','games','cmds','cl','sp','demo'].indexOf(id);
-    if(idx>=0){var links=document.querySelectorAll('.navlist a');if(links[idx])links[idx].classList.add('act')}
-  }
-  window.scrollTo({top:0,behavior:'smooth'});
-  setTimeout(revealScan,60);
-}
-
-/* ========== 更新日志手风琴 ========== */
-function t(h){
-  var i=h.closest('.cl-i');
-  var open=i.classList.contains('op');
-  document.querySelectorAll('.cl-i.op').forEach(function(e){e.classList.remove('op')});
-  if(!open)i.classList.add('op');
-}
-
-/* ========== 复制 IP ========== */
-function cp(el){
-  var ip=el.textContent.trim();
-  var done=function(){
-    var o=el.textContent;el.textContent='已复制';el.style.background='#B0231F';el.style.borderColor='#B0231F';
-    setTimeout(function(){el.textContent=o;el.style.background='';el.style.borderColor=''},900);
-  };
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ip).then(done).catch(done)}
-  else{var ta=document.createElement('textarea');ta.value=ip;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done()}
-}
-
-/* ========== 轮播 ========== */
-var _slides=[],_dots=[],_si=0,_timer=null;
+/* 只有可见、未被操作的首页焦点图需要定时器。 */
 (function(){
-  var box=document.getElementById('slides');if(!box)return;
-  _slides=[].slice.call(box.querySelectorAll('.slide'));
-  var dw=document.getElementById('dots');
-  _slides.forEach(function(_,i){
-    var d=document.createElement('i');
-    d.onclick=function(){show(i)};
-    dw.appendChild(d);
+  const box=document.getElementById('slides');
+  const slides=[...box.querySelectorAll('.slide')];
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const pause=box.querySelector('.pause');
+  let index=0, timer, paused=false, hovered=false, inView=true, transitionReady=false;
+  function active(){return transitionReady && !motion.matches && !document.hidden && document.visibilityState !== 'hidden' && inView && !!box.closest('.page.act') && !box.contains(document.activeElement)}
+  const dots=slides.map((slide,i)=>{
+    const dot=document.createElement('button');
+    dot.setAttribute('aria-label','显示第 '+(i+1)+' 张：'+slide.querySelector('.tagline').textContent.replace(/ /g,''));
+    dot.onclick=()=>show(i);
+    document.getElementById('dots').append(dot);
+    return dot;
   });
-  _dots=[].slice.call(dw.children);
+  function show(i){
+    index=(i+slides.length)%slides.length;
+    slides.forEach((slide,k)=>{
+      slide.classList.toggle('on',k===index);
+      slide.setAttribute('aria-hidden',String(k!==index));
+      dots[k].setAttribute('aria-current',String(k===index));
+    });
+  }
+  function sync(){
+    if(timer) clearInterval(timer);
+    timer=null;
+    pause.hidden=motion.matches;
+    if(motion.matches || paused || hovered || !active()) return;
+    timer=setInterval(()=>{if(active()) show(index+1); else sync()},8000);
+  }
+  pause.onclick=()=>{
+    paused=!paused;
+    pause.textContent=paused?'继续轮播':'暂停轮播';
+    sync();
+  };
+  box.querySelector('.pv').onclick=()=>show(index-1);
+  box.querySelector('.nx').onclick=()=>show(index+1);
+  box.addEventListener('keydown',e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || !['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    show(index+(e.key==='ArrowLeft'?-1:1));
+    if(dots.includes(e.target))dots[index].focus({preventScroll:true});
+  });
+  box.addEventListener('mouseenter',()=>{hovered=true;sync()});
+  box.addEventListener('mouseleave',()=>{hovered=false;sync()});
+  box.addEventListener('focusin',sync);
+  box.addEventListener('focusout',()=>queueMicrotask(sync));
+  document.addEventListener('visibilitychange',sync);
+  document.addEventListener('sitepagechange',sync);
+  document.addEventListener('pageshow',sync);
+  motion.addEventListener('change',sync);
   show(0);
-  _timer=setInterval(function(){slideGo(1)},5000);
-  box.addEventListener('mouseenter',function(){clearInterval(_timer);_timer=null});
-  box.addEventListener('mouseleave',function(){if(!_timer)_timer=setInterval(function(){slideGo(1)},5000)});
-})();
-function show(i){
-  if(!_slides.length)return;
-  _si=(i+_slides.length)%_slides.length;
-  _slides.forEach(function(s,k){s.classList.toggle('on',k===_si)});
-  _dots.forEach(function(d,k){d.classList.toggle('on',k===_si)});
-}
-function slideGo(d){show(_si+d)}
-
-/* ========== 滚动揭示 ========== */
-var ro=new IntersectionObserver(function(es){
-  es.forEach(function(en){
-    if(en.isIntersecting){en.target.classList.add('in');ro.unobserve(en.target)}
-  });
-},{threshold:.08,rootMargin:'0px 0px -30px 0px'});
-function revealScan(){
-  document.querySelectorAll('.rv:not(.in)').forEach(function(el){
-    var r=el.getBoundingClientRect();
-    if(r.top<window.innerHeight+40)el.classList.add('in');
-    else ro.observe(el);
-  });
-}
-
-document.addEventListener('DOMContentLoaded',function(){
-  revealScan();
-  window.addEventListener('scroll',function(){
-    document.getElementById('btt').classList.toggle('sh',window.scrollY>420);
-  },{passive:true});
-  var first=document.querySelector('.cl-i');if(first)first.classList.add('op');
-  /* 键盘左右切换轮播 */
-  document.addEventListener('keydown',function(e){
-    if(document.getElementById('p-home').classList.contains('act')){
-      if(e.key==='ArrowLeft')slideGo(-1);
-      if(e.key==='ArrowRight')slideGo(1);
+  setTimeout(()=>{transitionReady=true;sync()},50);
+  setTimeout(()=>{
+    if(!timer && !motion.matches && !paused && !hovered && !document.hidden && box.closest('.page.act')) {
+      timer=setInterval(()=>{if(active()) show(index+1); else sync()},8000);
     }
-  });
-});
+  },120);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()}).observe(box);
+  }else{inView=true;sync()}
+})();
 </script>
   <script src="bsp-anim.js" defer></script>
   <script src="motion.js" defer></script>
