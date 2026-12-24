@@ -5,10 +5,10 @@
   "heartbeatUrl": "",
   "statusUrl": "",
   "downloadUrl": "https://bade-gusi.github.io/beishui-platform/download/BSPAntiCheat.exe",
-  "announcement": "背水反作弊守护已开启：客户端为单文件约 216 KiB（无需安装 .NET，Win10/Win11 直接运行）；大厅点击进服会自动唤起，心跳经 FRP（TCP）直连所选游戏服。",
-  "updatedAt": "2026-12-23T11:19:49+08:00",
-  "downloadSha256": "53bc313007b8826e8aaa66afeb647fd5769ec5196706b8c56b94143d8d23bf44",
-  "downloadSize": 220672,
+  "announcement": "背水反作弊守护已开启：客户端为单文件约 212 KiB（无需安装 .NET，Win10/Win11 直接运行）；大厅点击进服会自动唤起，心跳经 FRP（TCP）直连所选游戏服。",
+  "updatedAt": "2026-12-24T16:46:28+08:00",
+  "downloadSha256": "d5fbcdfaf8dc5232e0866fe56e5139af9161863e1589888f9cf29dc5c5d362dd",
+  "downloadSize": 217088,
   "heartbeatEndpoints": {
     "bsp-main": "frp-hip.com:30355"
   },
@@ -32,5 +32,5 @@
       "endpoint": "frp-act.com:18459"
     }
   ],
-  "latestVersion": "0.7.3"
+  "latestVersion": "0.7.4"
 }
