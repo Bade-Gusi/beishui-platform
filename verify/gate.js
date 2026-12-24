@@ -3,7 +3,7 @@
    - 通过 Cloudflare Turnstile + 服务端 /ac/verify 换取签名令牌
    - 令牌保存在 localStorage（同源全站共享，有效期 6 小时），之后访问任何页面直接放行、不再请求验证接口
    - 验证通过前不加载页面正式资源（字体 / 图片 / 样式 / 脚本），最大程度节省流量
-   - Turnstile 出错/超时自动重试；没有本地替代校验
+   - Turnstile 按需加载，失败后手动重试；没有本地替代校验
    ============================================================ */
 (function () {
   'use strict';
@@ -18,8 +18,8 @@
   var gate = document.getElementById('humanGate');
   var assetsLoaded = false;
   var finished = false;
-  var widgetId = null;
-  var turnstileRetries = 0;
+  var started = false;
+  var submitting = false;
 
   // ---------- 令牌（只接受服务端签发的 payload.signature 格式） ----------
   function readToken() {
@@ -123,77 +123,64 @@
     statusEl.className = 'hg-status' + (kind ? ' is-' + kind : '');
   }
 
-  function verifyToken(turnstileToken) {
+
+  function reuse() {
+    if (finished) return true;
+    if (!readToken()) return false;
+    finished = true;
+    proceed();
+    return true;
+  }
+
+  function stop(message) {
     if (finished) return;
+    finished = true;
+    setStatus(message, 'err');
+  }
+
+  function verifyToken(token) {
+    if (submitting || reuse()) return;
+    submitting = true;
     setStatus('正在校验，请稍候…', '');
     fetch(VERIFY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: turnstileToken })
+      body: JSON.stringify({ token: token })
     })
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        if (data && data.ok === true && data.token) {
-          saveToken(data.token, data.exp);
-          setStatus('校验通过，正在进入…', 'ok');
-          finished = true;
-          proceed();
-        } else {
-          setStatus('校验未通过，请重新完成上方验证', 'err');
-          if (window.turnstile && widgetId !== null) {
-            try { window.turnstile.reset(widgetId); } catch (e) { /* ignore */ }
-          }
+        if (reuse()) return;
+        if (!data || data.ok !== true || !data.token) {
+          stop('校验未通过，请稍后刷新页面重试');
+          return;
         }
+        saveToken(data.token, data.exp);
+        if (!reuse()) stop('无法保存验证结果，请允许本站存储数据后刷新');
       })
-      .catch(function () {
-        setStatus('校验服务暂不可达，请稍后重试或刷新页面', 'err');
-      });
+      .catch(function () { stop('校验服务暂不可达，请稍后刷新页面重试'); });
   }
 
-  // Turnstile 偶发错误/超时时自动重置重试，最多自动重试 3 次
-  function retryTurnstile() {
-    if (finished) return;
-    if (turnstileRetries >= 3) {
-      setStatus('人机校验暂时不可用，请检查网络后刷新页面重试', 'err');
-      return;
-    }
-    turnstileRetries++;
-    setStatus('正在重新加载人机验证…', '');
-    setTimeout(function () {
-      if (finished) return;
-      try {
-        if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
-        else initTurnstile();
-      } catch (e) { setStatus('人机校验暂时不可用，请刷新页面重试', 'err'); }
-    }, 1500);
+  function failChallenge() {
+    if (!submitting) stop('验证超时或不可用，请刷新页面重试');
   }
 
   function initTurnstile() {
+    if (reuse()) return;
     try {
-      if (!window.turnstile || typeof window.turnstile.render !== 'function') {
-        retryTurnstile();
-        return;
-      }
-      widgetId = window.turnstile.render(tsEl, {
+      window.turnstile.render(tsEl, {
         sitekey: SITEKEY,
         action: 'hall_verify',
         theme: 'dark',
         language: 'zh-cn',
-        callback: function (token) { verifyToken(token); },
-        'expired-callback': function () { setStatus('验证已过期，请重新完成验证', ''); },
-        'error-callback': function (code) {
-          try { console.warn('[背水人机校验] Turnstile error', code); } catch (e) { /* ignore */ }
-          retryTurnstile();
-        },
-        'timeout-callback': function () {
-          try { console.warn('[背水人机校验] Turnstile timeout'); } catch (e) { /* ignore */ }
-          retryTurnstile();
-        }
+        retry: 'never',
+        'refresh-expired': 'never',
+        'refresh-timeout': 'never',
+        callback: verifyToken,
+        'expired-callback': failChallenge,
+        'error-callback': failChallenge,
+        'timeout-callback': failChallenge
       });
-      setStatus('请完成上方人机验证（一次通过，全站 6 小时免再验）', '');
-    } catch (e) {
-      retryTurnstile();
-    }
+    } catch (e) { failChallenge(); }
   }
 
   var loadTries = 0;
@@ -216,5 +203,28 @@
     document.head.appendChild(s);
   }
 
-  loadTurnstile();
+  window.addEventListener('storage', function (event) {
+    if (event.key === GATE_KEY) reuse();
+  });
+  descEl.textContent = '验证通过后，同一浏览器在本站 6 小时内免重复验证。';
+  setStatus('', '');
+  var button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '开始验证';
+  button.style.cssText = 'padding:12px 32px;border:0;border-radius:10px;background:#71e4a3;color:#10281b;font:bold 16px sans-serif;cursor:pointer';
+  button.onclick = function () {
+    if (started || document.hidden || reuse()) return;
+    try {
+      var probe = GATE_KEY + '.probe';
+      localStorage.setItem(probe, '1');
+      localStorage.removeItem(probe);
+    } catch (e) {
+      setStatus('请允许本站存储数据后再验证', 'err');
+      return;
+    }
+    started = true;
+    button.remove();
+    loadTurnstile();
+  };
+  tsEl.appendChild(button);
 })();
